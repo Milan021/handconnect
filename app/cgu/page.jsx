@@ -24,7 +24,7 @@ export default function CGUPage() {
 
         <div style={sectionStyle}>
           <h2 style={h2Style}>1. OBJET</h2>
-          <p style={pStyle}>Les presentes conditions generales d'utilisation (ci-apres "CGU") ont pour objet de definir les modalites et conditions d'utilisation de la plateforme Handball Connect, accessible a l'adresse www.handballconnect.fr (ci-apres "la Plateforme"), ainsi que les droits et obligations des utilisateurs.</p>
+          <p style={pStyle}>Les presentes conditions generales d'utilisation (ci-apres "CGU") ont pour objet de definir les modalites et conditions d'utilisation de la plateforme HandballConnect, accessible a l'adresse www.handballconnect.fr (ci-apres "la Plateforme"), ainsi que les droits et obligations des utilisateurs.</p>
           <p style={pStyle}>La Plateforme est editee par Joker Team SAS, societe par actions simplifiee dont le siege social est situe a Lyon (ci-apres "l'Editeur").</p>
         </div>
 
@@ -36,13 +36,13 @@ export default function CGUPage() {
 
         <div style={sectionStyle}>
           <h2 style={h2Style}>3. DESCRIPTION DU SERVICE</h2>
-          <p style={pStyle}>Handball Connect est une plateforme gratuite de mise en relation entre joueurs, entraineurs et clubs de handball amateur en France. La Plateforme permet notamment de :</p>
+          <p style={pStyle}>HandballConnect est une plateforme gratuite de mise en relation entre joueurs, entraineurs et clubs de handball amateur en France. La Plateforme permet notamment de :</p>
           <p style={pStyle}>- Creer un profil joueur, entraineur ou club</p>
           <p style={pStyle}>- Publier et consulter des annonces de recrutement</p>
           <p style={pStyle}>- Publier et consulter des offres d'emploi partenaires</p>
           <p style={pStyle}>- Echanger via la messagerie integree entre utilisateurs connectes</p>
           <p style={pStyle}>- Consulter les actualites du handball amateur via le blog</p>
-          <p style={pStyle}>Handball Connect est une plateforme de mise en relation uniquement. L'Editeur n'intervient pas dans les negociations, accords ou contrats conclus entre les utilisateurs. Tout contrat (transfert, emploi, prestation) est conclu directement entre les parties concernees.</p>
+          <p style={pStyle}>HandballConnect est une plateforme de mise en relation uniquement. L'Editeur n'intervient pas dans les negociations, accords ou contrats conclus entre les utilisateurs. Tout contrat (transfert, emploi, prestation) est conclu directement entre les parties concernees.</p>
         </div>
 
         <div style={sectionStyle}>
@@ -95,7 +95,7 @@ export default function CGUPage() {
           <p style={pStyle}>Pour toute question relative aux presentes CGU, vous pouvez nous contacter a l'adresse : contact@handballconnect.fr</p>
         </div>
 
-        <p style={{ fontSize: 10, color: "rgba(255,255,255,0.1)", marginTop: 40, textAlign: "center" }}>Handball Connect — Joker Team SAS © {new Date().getFullYear()}</p>
+        <p style={{ fontSize: 10, color: "rgba(255,255,255,0.1)", marginTop: 40, textAlign: "center" }}>HandballConnect — Joker Team SAS © {new Date().getFullYear()}</p>
       </div>
     </div>
   );

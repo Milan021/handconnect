@@ -123,7 +123,7 @@ export default function RGPDPage() {
           <Link href="/mentions-legales" style={{ fontSize: 12, color: C.primary, textDecoration: "none" }}>Mentions legales</Link>
         </div>
 
-        <p style={{ fontSize: 10, color: "rgba(255,255,255,0.1)", marginTop: 40, textAlign: "center" }}>Handball Connect — Joker Team SAS © {new Date().getFullYear()}</p>
+        <p style={{ fontSize: 10, color: "rgba(255,255,255,0.1)", marginTop: 40, textAlign: "center" }}>HandballConnect — Joker Team SAS © {new Date().getFullYear()}</p>
       </div>
     </div>
   );

@@ -136,7 +136,7 @@ function PlayerModal({player:p,onClose,user}){
       <div style={{background:C.bgCard,borderRadius:12,padding:14,border:`1px solid ${C.border}`,marginBottom:14,textAlign:"center"}}>
         <p style={{fontSize:12,color:C.muted,margin:0}}>Les coordonnées sont accessibles après mise en relation</p>
       </div>
-      <p style={{fontSize:10,color:C.dim,textAlign:"center",margin:"0 0 14px",padding:"8px 12px",background:`${C.primary}08`,borderRadius:8,border:`1px solid ${C.primary}10`,lineHeight:1.6}}>Handball Connect est une plateforme de mise en relation. Le contrat est conclu directement entre les parties.</p>
+      <p style={{fontSize:10,color:C.dim,textAlign:"center",margin:"0 0 14px",padding:"8px 12px",background:`${C.primary}08`,borderRadius:8,border:`1px solid ${C.primary}10`,lineHeight:1.6}}>HandballConnect est une plateforme de mise en relation. Le contrat est conclu directement entre les parties.</p>
       {user?<ConnectButton otherId={p.id} user={user}/>:<Link href="/login" style={{display:"block",width:"100%",padding:"13px 0",borderRadius:12,background:`linear-gradient(135deg,${C.primary},${C.primaryDark})`,color:"#fff",fontSize:13,fontWeight:700,textAlign:"center",textDecoration:"none",boxShadow:`0 6px 20px ${C.primary}30`}}>Connectez-vous pour contacter</Link>}
     </div>
   </div></div>
@@ -231,7 +231,7 @@ function AnnonceModal({annonce:a,onClose,user,profile,onApplied}){
       <p style={{fontSize:14,color:C.muted,lineHeight:1.7,margin:"0 0 20px"}}>{a.description}</p>
       {isTr&&a.salary_range&&<div style={{background:`${C.accent}08`,borderRadius:12,padding:14,border:`1px solid ${C.accent}15`,marginBottom:18,textAlign:"center"}}><span style={{fontSize:11,color:C.dim,textTransform:"uppercase",letterSpacing:1.5}}>Rémunération</span><div style={{fontSize:20,color:C.accent,fontWeight:800,fontFamily:"'Bebas Neue',sans-serif",marginTop:4}}>{a.salary_range}</div></div>}
       {bens.length>0&&<div style={{marginBottom:20}}><p style={{fontSize:10,color:C.dim,textTransform:"uppercase",letterSpacing:2,marginBottom:8,fontWeight:600}}>Avantages</p><div style={{display:"flex",flexWrap:"wrap",gap:8}}>{bens.map(b=><span key={b} style={{padding:"6px 14px",background:`${ac}10`,color:ac,borderRadius:10,fontSize:12,fontWeight:600,border:`1px solid ${ac}18`}}>{BEN_ICO[b]||"•"} {b.charAt(0).toUpperCase()+b.slice(1)}</span>)}</div></div>}
-      <p style={{fontSize:10,color:C.dim,textAlign:"center",margin:"0 0 16px",padding:"8px 12px",background:`${C.primary}08`,borderRadius:8,border:`1px solid ${C.primary}10`,lineHeight:1.6}}>Handball Connect est une plateforme de mise en relation. Le contrat est conclu directement entre les parties.</p>
+      <p style={{fontSize:10,color:C.dim,textAlign:"center",margin:"0 0 16px",padding:"8px 12px",background:`${C.primary}08`,borderRadius:8,border:`1px solid ${C.primary}10`,lineHeight:1.6}}>HandballConnect est une plateforme de mise en relation. Le contrat est conclu directement entre les parties.</p>
       {!user&&<Link href="/login" style={{display:"block",width:"100%",padding:"14px 0",borderRadius:12,background:`linear-gradient(135deg,${ac},${isTr?"#991B1B":C.primaryDark})`,color:"#fff",fontSize:13,fontWeight:700,textAlign:"center",textDecoration:"none",boxShadow:`0 6px 20px ${ac}30`}}>Connectez-vous pour postuler</Link>}
       {user&&appLoading&&<div style={{textAlign:"center",padding:14,color:C.dim,fontSize:12}}>Chargement…</div>}
       {user&&!appLoading&&hasApplied&&<div style={{padding:"14px 16px",background:`${C.green}10`,border:`1px solid ${C.green}30`,borderRadius:12,textAlign:"center",color:C.green,fontSize:13,fontWeight:600,marginBottom:10}}>✓ Vous avez déjà postulé à cette annonce</div>}
@@ -478,7 +478,7 @@ function JobModal({job:j,onClose,user,onUpdate,onDelete}){
           <div style={{fontSize:13,color:C.primaryLight,fontWeight:700}}>{j.club_name}</div>
         </div>
       </div>}
-      <p style={{fontSize:10,color:C.dim,textAlign:"center",margin:"0 0 16px",padding:"8px 12px",background:`${C.primary}08`,borderRadius:8,border:`1px solid ${C.primary}10`,lineHeight:1.6}}>Handball Connect est une plateforme de mise en relation. Le contrat de travail est conclu directement entre le candidat et l'entreprise.</p>
+      <p style={{fontSize:10,color:C.dim,textAlign:"center",margin:"0 0 16px",padding:"8px 12px",background:`${C.primary}08`,borderRadius:8,border:`1px solid ${C.primary}10`,lineHeight:1.6}}>HandballConnect est une plateforme de mise en relation. Le contrat de travail est conclu directement entre le candidat et l'entreprise.</p>
 
       {/* Actions pour le propriétaire */}
       {isOwner&&<div style={{display:"flex",flexDirection:"column",gap:8,marginBottom:16,padding:"16px",background:"rgba(255,255,255,0.02)",borderRadius:14,border:`1px solid ${C.border}`}}>
@@ -599,7 +599,7 @@ function CoachModal({coach:c,onClose,user}){
       <div style={{background:C.bgCard,borderRadius:12,padding:14,border:`1px solid ${C.border}`,marginBottom:14,textAlign:"center"}}>
         <p style={{fontSize:12,color:C.muted,margin:0}}>Les coordonnées sont accessibles après mise en relation</p>
       </div>
-      <p style={{fontSize:10,color:C.dim,textAlign:"center",margin:"0 0 14px",padding:"8px 12px",background:`${C.primary}08`,borderRadius:8,border:`1px solid ${C.primary}10`,lineHeight:1.6}}>Handball Connect est une plateforme de mise en relation. Le contrat est conclu directement entre les parties.</p>
+      <p style={{fontSize:10,color:C.dim,textAlign:"center",margin:"0 0 14px",padding:"8px 12px",background:`${C.primary}08`,borderRadius:8,border:`1px solid ${C.primary}10`,lineHeight:1.6}}>HandballConnect est une plateforme de mise en relation. Le contrat est conclu directement entre les parties.</p>
       {user?<ConnectButton otherId={c.id} user={user} labelConnect="Contacter l'entraîneur" labelChat="Discuter"/>:<Link href="/login" style={{display:"block",width:"100%",padding:"13px 0",borderRadius:12,background:`linear-gradient(135deg,${C.accent},#991B1B)`,color:"#fff",fontSize:13,fontWeight:700,textAlign:"center",textDecoration:"none",boxShadow:`0 6px 20px ${C.accent}30`}}>Connectez-vous pour contacter</Link>}
     </div>
   </div></div>
@@ -768,7 +768,7 @@ function PricingTab(){
         <button style={{width:"100%",padding:"12px 0",border:"none",borderRadius:12,background:p.pop?`linear-gradient(135deg,${C.primary},${C.primaryDark})`:C.bgHover,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>{p.price===0?"Commencer":"Choisir →"}</button>
       </div>)}
     </div>
-    <p style={{fontSize:10,color:C.dim,textAlign:"center",padding:"12px 16px",background:`${C.primary}06`,borderRadius:10,border:`1px solid ${C.primary}10`,lineHeight:1.7}}>Handball Connect est une plateforme de mise en relation. Aucune commission sur les recrutements.</p>
+    <p style={{fontSize:10,color:C.dim,textAlign:"center",padding:"12px 16px",background:`${C.primary}06`,borderRadius:10,border:`1px solid ${C.primary}10`,lineHeight:1.7}}>HandballConnect est une plateforme de mise en relation. Aucune commission sur les recrutements.</p>
   </div>
 }
 
@@ -1004,7 +1004,7 @@ export default function HandballConnect(){
       <header style={{background:`${C.bg}ee`,backdropFilter:"blur(20px)",borderBottom:`1px solid ${C.border}`,padding:"0 20px",position:"sticky",top:0,zIndex:100}}>
         <div style={{maxWidth:1100,margin:"0 auto",display:"flex",alignItems:"center",justifyContent:"space-between",height:60}}>
           <div style={{display:"flex",alignItems:"center",gap:10}}>
-            <img src="/logo.png" alt="Handball Connect" style={{width:36,height:36,borderRadius:8,objectFit:"cover"}}/>
+            <img src="/logo.png" alt="HandballConnect" style={{width:36,height:36,borderRadius:8,objectFit:"cover"}}/>
             <h1 style={{fontSize:20,fontFamily:"'Bebas Neue',sans-serif",letterSpacing:3,color:"#fff",lineHeight:1,cursor:"pointer"}} onClick={()=>{setTab("home");setSearch("")}}>HANDBALL <span style={{color:C.primary}}>CONNECT</span></h1>
             <span style={{fontSize:8,color:C.dim,background:C.bgCard,padding:"2px 7px",borderRadius:5,fontWeight:600,letterSpacing:1,border:`1px solid ${C.border}`}}>BETA</span>
           </div>
@@ -1073,7 +1073,7 @@ export default function HandballConnect(){
         {tab==="home"&&(
           <div style={{animation:"fadeUp .4s ease"}}>
             <div style={{textAlign:"center",marginBottom:36,paddingTop:20}}>
-              <img src="/logo.png" alt="Handball Connect" style={{width:80,height:80,borderRadius:16,objectFit:"cover",marginBottom:16,boxShadow:"0 12px 40px rgba(255,107,53,0.15)"}}/>
+              <img src="/logo.png" alt="HandballConnect" style={{width:80,height:80,borderRadius:16,objectFit:"cover",marginBottom:16,boxShadow:"0 12px 40px rgba(255,107,53,0.15)"}}/>
               <h2 style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:32,letterSpacing:4,color:C.text,margin:"0 0 8px"}}>HANDBALL <span style={{color:C.primary}}>CONNECT</span></h2>
               <p style={{fontSize:13,color:C.muted,maxWidth:400,margin:"0 auto",lineHeight:1.6}}>Connectons le handball amateur avec le monde professionnel</p>
             </div>
@@ -1245,10 +1245,10 @@ export default function HandballConnect(){
             <h3 style={{fontSize:18,fontFamily:"'Bebas Neue',sans-serif",letterSpacing:2,color:C.primary,margin:"0 0 20px"}}>MON PROFIL</h3>
             <ProfileEditor profile={profile} user={user} onSave={(p)=>{setProfile(p);setPlayers(prev=>prev.map(pl=>pl.id===p.id?{...pl,...p}:pl))}} onToast={flash}/>
 
-            {/* Soutenir Handball Connect */}
+            {/* Soutenir HandballConnect */}
             <div style={{marginTop:28,padding:"24px 20px",background:"linear-gradient(135deg,rgba(255,107,53,0.06),rgba(29,78,216,0.06))",border:`1px solid rgba(255,107,53,0.15)`,borderRadius:16,textAlign:"center"}}>
               <h4 style={{margin:"0 0 6px",fontSize:16,fontWeight:700,color:C.text,fontFamily:"'Bebas Neue',sans-serif",letterSpacing:2}}>SOUTENIR LE PROJET</h4>
-              <p style={{fontSize:12,color:C.muted,lineHeight:1.6,margin:"0 0 16px",maxWidth:400,marginLeft:"auto",marginRight:"auto"}}>Handball Connect est 100% gratuit. Si la plateforme vous a ete utile, vous pouvez contribuer librement au developpement du projet.</p>
+              <p style={{fontSize:12,color:C.muted,lineHeight:1.6,margin:"0 0 16px",maxWidth:400,marginLeft:"auto",marginRight:"auto"}}>HandballConnect est 100% gratuit. Si la plateforme vous a ete utile, vous pouvez contribuer librement au developpement du projet.</p>
               <a href="/soutenir" style={{display:"inline-flex",alignItems:"center",gap:8,padding:"12px 28px",borderRadius:12,background:"linear-gradient(135deg,#FF6B35,#C13C00)",color:"#fff",fontSize:13,fontWeight:700,textDecoration:"none",boxShadow:"0 6px 20px rgba(255,107,53,0.3)",transition:"transform .2s"}} onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-2px)"}} onMouseLeave={e=>{e.currentTarget.style.transform=""}}>Soutenir le projet</a>
             </div>
           </div>

@@ -45,7 +45,7 @@ export async function POST(req) {
         from: resendFrom,
         to: [clubEmail],
         subject: `Offre cloturee : ${job_title}`,
-        html: `<div style="font-family:sans-serif;max-width:500px;margin:0 auto;padding:20px"><h2 style="color:#1D4ED8">Handball Connection</h2><p>Bonjour,</p><p>Votre offre d'emploi <strong>"${job_title}"</strong> chez <strong>${company}</strong> a bien ete cloturee.</p><p>Elle n'est plus visible sur la plateforme.</p><p style="color:#666;font-size:12px;margin-top:30px">— L'equipe Handball Connection</p></div>`,
+        html: `<div style="font-family:sans-serif;max-width:500px;margin:0 auto;padding:20px"><h2 style="color:#1D4ED8">HandballConnection</h2><p>Bonjour,</p><p>Votre offre d'emploi <strong>"${job_title}"</strong> chez <strong>${company}</strong> a bien ete cloturee.</p><p>Elle n'est plus visible sur la plateforme.</p><p style="color:#666;font-size:12px;margin-top:30px">— L'equipe HandballConnection</p></div>`,
       }),
     });
 

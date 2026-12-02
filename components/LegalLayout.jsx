@@ -22,7 +22,7 @@ export default function LegalLayout({ title, lastUpdate, children }) {
         <div style={{ maxWidth: 900, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", height: 60 }}>
           <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
             <div style={{ width: 36, height: 36, borderRadius: 10, background: `linear-gradient(135deg, ${C.primary}, ${C.accent})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, boxShadow: `0 4px 14px ${C.primary}30` }}>🤾</div>
-            <h1 style={{ fontSize: 20, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: 3, color: "#fff", lineHeight: 1, margin: 0 }}>HANDBALL<span style={{ color: C.primary }}>CONNECT</span></h1>
+            <h1 style={{ fontSize: 20, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: 3, color: "#fff", lineHeight: 1, margin: 0 }}>HANDBALLCONNECT<span style={{ color: C.primary }}>AI</span></h1>
           </Link>
           <nav style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
             <Link href="/cgu" style={{ padding: "6px 10px", fontSize: 11, color: C.muted, textDecoration: "none", borderRadius: 8, fontWeight: 600 }}>CGU</Link>

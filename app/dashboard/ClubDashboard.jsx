@@ -445,7 +445,7 @@ export default function ClubDashboard({ user, profile }) {
                     margin: 0,
                   }}
                 >
-                  HANDBALL<span style={{ color: C.primary }}>CONNECT</span>
+                  HANDBALLCONNECT<span style={{ color: C.primary }}>AI</span>
                 </h1>
                 <span style={{ fontSize: 9, color: C.dim, letterSpacing: 2, fontWeight: 600 }}>
                   ESPACE CLUB
@@ -1439,7 +1439,7 @@ export default function ClubDashboard({ user, profile }) {
           </div>
 
           <div style={{ textAlign: "center", padding: "32px 0 16px", fontSize: 10, color: "rgba(255,255,255,0.12)" }}>
-            HANDBALL CONNECT — Espace Club — {new Date().getFullYear()}
+            HANDBALLCONNECT — Espace Club — {new Date().getFullYear()}
           </div>
 
           </>)}

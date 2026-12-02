@@ -62,7 +62,7 @@ export default function MentionsLegalesPage() {
         <div style={sectionStyle}>
           <h2 style={h2Style}>5. LIMITATION DE RESPONSABILITE</h2>
           <p style={pStyle}>L'Editeur s'efforce de fournir des informations aussi precises que possible sur la Plateforme. Toutefois, il ne pourra etre tenu responsable des omissions, des inexactitudes et des carences dans la mise a jour, qu'elles soient de son fait ou du fait des tiers partenaires qui lui fournissent ces informations.</p>
-          <p style={pStyle}>Handball Connect est une plateforme de mise en relation. L'Editeur ne peut etre tenu responsable des relations entre utilisateurs, des contrats conclus entre eux, ni des informations fournies par les utilisateurs sur leurs profils.</p>
+          <p style={pStyle}>HandballConnect est une plateforme de mise en relation. L'Editeur ne peut etre tenu responsable des relations entre utilisateurs, des contrats conclus entre eux, ni des informations fournies par les utilisateurs sur leurs profils.</p>
         </div>
 
         <div style={sectionStyle}>
@@ -80,7 +80,7 @@ export default function MentionsLegalesPage() {
           <Link href="/rgpd" style={{ fontSize: 12, color: C.primary, textDecoration: "none" }}>Politique de confidentialite</Link>
         </div>
 
-        <p style={{ fontSize: 10, color: "rgba(255,255,255,0.1)", marginTop: 40, textAlign: "center" }}>Handball Connect — Joker Team SAS © {new Date().getFullYear()}</p>
+        <p style={{ fontSize: 10, color: "rgba(255,255,255,0.1)", marginTop: 40, textAlign: "center" }}>HandballConnect — Joker Team SAS © {new Date().getFullYear()}</p>
       </div>
     </div>
   );

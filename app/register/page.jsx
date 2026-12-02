@@ -4,23 +4,90 @@ import { useSearchParams } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import Link from "next/link";
 import { SECTORS } from "../../lib/sectors";
+import { LogoMark } from "@/components/ui/Logo";
 
-const C = {
-  primary: "#1D4ED8", primaryLight: "#3B82F6", primaryDark: "#1E3A8A",
-  accent: "#DC2626", accentLight: "#F87171",
-  bg: "#0A0E1A", bgCard: "rgba(255,255,255,0.03)",
-  border: "rgba(255,255,255,0.08)",
-  text: "#F1F5F9", muted: "rgba(255,255,255,0.5)", dim: "rgba(255,255,255,0.3)",
-  green: "#10B981", gold: "#FBBF24", orange: "#FF6B35",
+const inputCls =
+  "w-full rounded-xl border border-v2-line bg-v2-field px-3.5 py-3 text-[13.5px] text-v2-text outline-none transition-colors placeholder:text-v2-muted-2 focus:border-v2-cyan/60";
+const labelCls =
+  "mb-1.5 block text-[10.5px] font-bold uppercase tracking-[0.12em] text-v2-muted";
+
+const ROLE_DOORS = [
+  {
+    id: "joueur",
+    icon: "🏃",
+    iconBg: "linear-gradient(135deg,#3AD8F0,#0E3A45)",
+    title: "Je suis joueuse / joueur pro",
+    desc: "Ma carte vivante, les clubs qui recrutent à mon niveau",
+    accent: "#3AD8F0",
+  },
+  {
+    id: "club",
+    icon: "🛡️",
+    iconBg: "linear-gradient(135deg,#FF7A45,#4A2312)",
+    title: "Je suis un club",
+    desc: "Pipeline de recrutement, annonces, label réactif",
+    accent: "#FF7A45",
+  },
+  {
+    id: "coach",
+    icon: "🎯",
+    iconBg: "linear-gradient(135deg,#F2C14E,#4A3512)",
+    title: "Je suis coach / entraîneur",
+    desc: "Les clubs qui cherchent mon profil",
+    accent: "#F2C14E",
+  },
+  {
+    id: "benevole",
+    icon: "🤝",
+    iconBg: "linear-gradient(135deg,#34D399,#0C3325)",
+    title: "Je veux devenir bénévole",
+    desc: "Mettre mes compétences au service d'un club",
+    accent: "#059669",
+  },
+  {
+    id: "arbitre",
+    icon: "🟨",
+    iconBg: "linear-gradient(135deg,#F2C14E,#B8892B)",
+    title: "Je suis arbitre",
+    desc: "Les matchs et tournois où l'on a besoin de moi",
+    accent: "#B8892B",
+  },
+];
+
+const LEGACY_DOORS = [
+  {
+    id: "joueur_pro",
+    icon: "🤾",
+    title: "Handballeur professionnel",
+    desc: "Je prépare ma reconversion et je cherche un emploi",
+  },
+  {
+    id: "entreprise",
+    icon: "🏢",
+    title: "Entreprise",
+    desc: "Je recrute des anciens handballeurs pros",
+  },
+];
+
+const ROLE_LABELS = {
+  joueur: "joueuse / joueur",
+  club: "club",
+  coach: "coach",
+  benevole: "bénévole",
+  arbitre: "arbitre",
+  joueur_pro: "handballeur pro",
+  entreprise: "entreprise",
 };
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={
-      <div style={{ minHeight: "100vh", background: C.bg, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'DM Sans', sans-serif", color: C.dim }}>
-        Chargement...
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="flex min-h-dvh items-center justify-center bg-v2-board text-[13px] text-v2-muted">
+          Chargement…
+        </div>
+      }
+    >
       <RegisterPageContent />
     </Suspense>
   );
@@ -32,9 +99,9 @@ function RegisterPageContent() {
   const [userType, setUserType] = useState("");
 
   useEffect(() => {
-    const type = searchParams.get("type");
-    if (type === "entreprise" || type === "joueur_pro") {
-      setUserType(type);
+    const role = searchParams.get("role") || searchParams.get("type");
+    if (["joueur", "club", "coach", "benevole", "arbitre", "joueur_pro", "entreprise"].includes(role)) {
+      setUserType(role);
       setStep(2);
     }
   }, [searchParams]);
@@ -45,54 +112,196 @@ function RegisterPageContent() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: C.bg, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'DM Sans', sans-serif", padding: 20 }}>
-      <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-      <div style={{ width: "100%", maxWidth: step === 1 ? 540 : 460, padding: "32px", background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 24, backdropFilter: "blur(20px)" }}>
-        <div style={{ textAlign: "center", marginBottom: 28 }}>
-          <div style={{ width: 48, height: 48, borderRadius: 14, background: `linear-gradient(135deg, ${C.primary}, ${C.accent})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, margin: "0 auto 12px" }}>🤾</div>
-          <h1 style={{ fontSize: 26, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: 3, color: "#fff", margin: "0 0 6px" }}>HANDBALL <span style={{ color: C.primary }}>CONNECT</span></h1>
-          <p style={{ fontSize: 12, color: C.dim, margin: 0 }}>{step === 1 ? "Je suis..." : `Inscription ${userType === "joueur_pro" ? "handballeur pro" : "entreprise"}`}</p>
+    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-v2-board px-5 py-12">
+      {/* Lueurs */}
+      <div className="pointer-events-none absolute -top-32 right-[-10%] h-[420px] w-[420px] rounded-full bg-v2-cyan/[0.07] blur-[100px]" />
+      <div className="pointer-events-none absolute -bottom-32 left-[-10%] h-[360px] w-[360px] rounded-full bg-v2-orange/[0.06] blur-[100px]" />
+
+      <div
+        className="relative w-full rounded-3xl border border-v2-line p-8"
+        style={{
+          maxWidth: step === 1 ? 560 : 440,
+          background: "linear-gradient(160deg,var(--color-v2-panel),var(--color-v2-navy-mid))",
+          boxShadow: "0 40px 80px -30px rgba(0,0,0,.6)",
+        }}
+      >
+        {/* En-tête */}
+        <div className="mb-7 text-center">
+          <span className="mx-auto mb-3 inline-flex">
+            <LogoMark size={48} />
+          </span>
+          <h1 className="font-display text-[26px] leading-none tracking-[0.03em] text-v2-text">
+            HANDBALLCONNECT
+          </h1>
+          <p className="mt-2 text-[12px] text-v2-muted">
+            {step === 1 ? "Qui es-tu ?" : `Inscription — ${ROLE_LABELS[userType]}`}
+          </p>
         </div>
 
+        {/* Étape 1 : choix du rôle */}
         {step === 1 && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <button onClick={() => selectType("joueur_pro")} style={{ display: "flex", alignItems: "center", gap: 16, padding: "20px 22px", borderRadius: 16, border: `1px solid ${C.primary}25`, background: "rgba(255,255,255,0.02)", cursor: "pointer", textAlign: "left", transition: "all 0.3s ease" }}
-              onMouseEnter={e => { e.currentTarget.style.background = `${C.primary}10`; e.currentTarget.style.borderColor = `${C.primary}50`; e.currentTarget.style.transform = "translateX(4px)"; }}
-              onMouseLeave={e => { e.currentTarget.style.background = "rgba(255,255,255,0.02)"; e.currentTarget.style.borderColor = `${C.primary}25`; e.currentTarget.style.transform = ""; }}>
-              <div style={{ width: 52, height: 52, borderRadius: 14, background: `${C.primary}15`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, flexShrink: 0, border: `1px solid ${C.primary}25` }}>🤾</div>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 15, fontWeight: 700, color: "#fff", marginBottom: 3 }}>Handballeur professionnel</div>
-                <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.5 }}>Je prépare ma reconversion et je cherche un emploi</div>
-              </div>
-              <span style={{ fontSize: 18, color: C.primary, opacity: 0.5 }}>→</span>
-            </button>
+          <div className="flex flex-col gap-3">
+            {ROLE_DOORS.map((d) => (
+              <button
+                key={d.id}
+                onClick={() => selectType(d.id)}
+                className="group flex items-center gap-4 rounded-2xl border border-v2-line bg-white/[0.02] px-5 py-4 text-left transition-all hover:translate-x-1"
+                style={{ borderColor: `${d.accent}30` }}
+              >
+                <span
+                  className="grid h-12 w-12 flex-none place-items-center rounded-xl text-2xl"
+                  style={{ background: d.iconBg }}
+                >
+                  {d.icon}
+                </span>
+                <span className="flex-1">
+                  <span className="block text-[14.5px] font-bold text-v2-text">{d.title}</span>
+                  <span className="mt-0.5 block text-[12px] leading-snug text-v2-muted">{d.desc}</span>
+                </span>
+                <span className="text-lg opacity-50 transition-transform group-hover:translate-x-1" style={{ color: d.accent }}>
+                  →
+                </span>
+              </button>
+            ))}
 
-            <button onClick={() => selectType("entreprise")} style={{ display: "flex", alignItems: "center", gap: 16, padding: "20px 22px", borderRadius: 16, border: `1px solid ${C.accent}25`, background: "rgba(255,255,255,0.02)", cursor: "pointer", textAlign: "left", transition: "all 0.3s ease" }}
-              onMouseEnter={e => { e.currentTarget.style.background = `${C.accent}10`; e.currentTarget.style.borderColor = `${C.accent}50`; e.currentTarget.style.transform = "translateX(4px)"; }}
-              onMouseLeave={e => { e.currentTarget.style.background = "rgba(255,255,255,0.02)"; e.currentTarget.style.borderColor = `${C.accent}25`; e.currentTarget.style.transform = ""; }}>
-              <div style={{ width: 52, height: 52, borderRadius: 14, background: `${C.accent}15`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, flexShrink: 0, border: `1px solid ${C.accent}25` }}>🏢</div>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 15, fontWeight: 700, color: "#fff", marginBottom: 3 }}>Entreprise</div>
-                <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.5 }}>Je recrute des anciens handballeurs pros</div>
-              </div>
-              <span style={{ fontSize: 18, color: C.accent, opacity: 0.5 }}>→</span>
-            </button>
+            <div className="my-1 flex items-center gap-3">
+              <span className="h-px flex-1 bg-v2-line" />
+              <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-v2-muted-2">
+                Reconversion professionnelle
+              </span>
+              <span className="h-px flex-1 bg-v2-line" />
+            </div>
+
+            {LEGACY_DOORS.map((d) => (
+              <button
+                key={d.id}
+                onClick={() => selectType(d.id)}
+                className="group flex items-center gap-3.5 rounded-xl border border-v2-line bg-white/[0.02] px-4 py-3 text-left transition-all hover:translate-x-1 hover:border-v2-muted-2/40"
+              >
+                <span className="text-xl">{d.icon}</span>
+                <span className="flex-1">
+                  <span className="block text-[13px] font-bold text-v2-text">{d.title}</span>
+                  <span className="block text-[11.5px] text-v2-muted">{d.desc}</span>
+                </span>
+                <span className="text-v2-muted-2 transition-transform group-hover:translate-x-1">→</span>
+              </button>
+            ))}
           </div>
         )}
 
-        {step === 2 && userType === "joueur_pro" && (
-          <JoueurProForm onBack={() => setStep(1)} />
+        {/* Étape 2 : formulaires */}
+        {step === 2 && ["joueur", "club", "coach", "benevole", "arbitre"].includes(userType) && (
+          <V2Form role={userType} onBack={() => setStep(1)} />
         )}
+        {step === 2 && userType === "joueur_pro" && <JoueurProForm onBack={() => setStep(1)} />}
+        {step === 2 && userType === "entreprise" && <EntrepriseForm onBack={() => setStep(1)} />}
 
-        {step === 2 && userType === "entreprise" && (
-          <EntrepriseForm onBack={() => setStep(1)} />
-        )}
-
-        <div style={{ textAlign: "center", marginTop: 20 }}>
-          <p style={{ fontSize: 12, color: C.dim }}>Déjà un compte ? <Link href="/login" style={{ color: C.primaryLight, fontWeight: 600, textDecoration: "none" }}>Se connecter</Link></p>
+        <div className="mt-6 border-t border-v2-line pt-5 text-center">
+          <p className="text-[12.5px] text-v2-muted">
+            Déjà un compte ?{" "}
+            <Link href="/login" className="font-bold text-v2-cyan hover:underline">
+              Se connecter
+            </Link>
+          </p>
         </div>
       </div>
     </div>
+  );
+}
+
+/* ═══════ FORMULAIRE V2 (joueur / club / coach) ═══════ */
+function V2Form({ role, onBack }) {
+  const [form, setForm] = useState({ firstName: "", lastName: "", email: "", password: "", confirmPassword: "" });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+
+  const upd = (k, v) => setForm((p) => ({ ...p, [k]: v }));
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setError("");
+    if (form.password.length < 6) { setError("Le mot de passe doit contenir au moins 6 caractères"); return; }
+    if (form.password !== form.confirmPassword) { setError("Les mots de passe ne correspondent pas"); return; }
+    setLoading(true);
+
+    const { data, error: authError } = await supabase.auth.signUp({
+      email: form.email,
+      password: form.password,
+      options: { data: { first_name: form.firstName, last_name: form.lastName, user_type: role } },
+    });
+
+    if (authError) { setError(authError.message); setLoading(false); return; }
+
+    if (data.user) {
+      await supabase.from("profiles").update({
+        first_name: form.firstName,
+        last_name: form.lastName,
+        user_type: role,
+      }).eq("id", data.user.id);
+    }
+
+    // Le profil détaillé (poste, club, carrière…) se complète dans l'app — Phase B
+    window.location.href = "/dashboard";
+  };
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-3.5">
+      <button type="button" onClick={onBack} className="self-start text-[12px] text-v2-muted transition-colors hover:text-v2-cyan">
+        ← Retour
+      </button>
+      <div className="flex gap-2.5">
+        <div className="flex-1">
+          <label className={labelCls}>Prénom</label>
+          <input value={form.firstName} onChange={(e) => upd("firstName", e.target.value)} required className={inputCls} />
+        </div>
+        <div className="flex-1">
+          <label className={labelCls}>Nom</label>
+          <input value={form.lastName} onChange={(e) => upd("lastName", e.target.value)} required className={inputCls} />
+        </div>
+      </div>
+      <div>
+        <label className={labelCls}>Email</label>
+        <input type="email" value={form.email} onChange={(e) => upd("email", e.target.value)} required autoComplete="email" className={inputCls} />
+      </div>
+      <div>
+        <label className={labelCls}>Mot de passe</label>
+        <div className="relative">
+          <input
+            type={showPassword ? "text" : "password"}
+            value={form.password}
+            onChange={(e) => upd("password", e.target.value)}
+            required
+            placeholder="Minimum 6 caractères"
+            autoComplete="new-password"
+            className={`${inputCls} pr-16`}
+          />
+          <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11.5px] font-semibold text-v2-muted transition-colors hover:text-v2-cyan">
+            {showPassword ? "Masquer" : "Voir"}
+          </button>
+        </div>
+      </div>
+      <div>
+        <label className={labelCls}>Confirmer le mot de passe</label>
+        <input type="password" value={form.confirmPassword} onChange={(e) => upd("confirmPassword", e.target.value)} required autoComplete="new-password" className={inputCls} />
+      </div>
+      {error && (
+        <div className="rounded-[10px] border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-[12px] font-medium text-red-400">
+          {error}
+        </div>
+      )}
+      <button
+        type="submit"
+        disabled={loading}
+        className="mt-1 w-full rounded-xl py-3.5 text-[14px] font-extrabold text-[#04222B] transition-all enabled:hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40"
+        style={{ background: "linear-gradient(135deg,var(--color-v2-cyan),#18A8C8)", boxShadow: "0 8px 24px -8px rgba(58,216,240,.5)" }}
+      >
+        {loading ? "Création…" : "Créer mon compte gratuit"}
+      </button>
+      <p className="text-center text-[11px] leading-relaxed text-v2-muted-2">
+        Ton profil détaillé (poste, carrière, club…) se complète ensuite dans l&apos;app — en 2 minutes.
+      </p>
+    </form>
   );
 }
 
@@ -103,7 +312,7 @@ function JoueurProForm({ onBack }) {
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const upd = (k, v) => setForm(p => ({ ...p, [k]: v }));
+  const upd = (k, v) => setForm((p) => ({ ...p, [k]: v }));
 
   const submit = async (e) => {
     e.preventDefault();
@@ -136,35 +345,39 @@ function JoueurProForm({ onBack }) {
     window.location.href = "/pro";
   };
 
-  const inp = { width: "100%", padding: "12px 14px", borderRadius: 12, border: `1px solid ${C.border}`, background: "rgba(255,255,255,0.04)", color: C.text, fontSize: 13, outline: "none", fontFamily: "inherit", boxSizing: "border-box" };
-  const lbl = { fontSize: 10, color: C.dim, textTransform: "uppercase", letterSpacing: 1.5, fontWeight: 600, marginBottom: 6, display: "block" };
-
   return (
-    <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      <button type="button" onClick={onBack} style={{ alignSelf: "flex-start", background: "none", border: "none", color: C.dim, fontSize: 12, cursor: "pointer", marginBottom: 4 }}>← Retour</button>
-      <div style={{ display: "flex", gap: 10 }}>
-        <div style={{ flex: 1 }}><label style={lbl}>Prénom</label><input value={form.firstName} onChange={e => upd("firstName", e.target.value)} required style={inp} /></div>
-        <div style={{ flex: 1 }}><label style={lbl}>Nom</label><input value={form.lastName} onChange={e => upd("lastName", e.target.value)} required style={inp} /></div>
+    <form onSubmit={submit} className="flex flex-col gap-3.5">
+      <button type="button" onClick={onBack} className="self-start text-[12px] text-v2-muted transition-colors hover:text-v2-cyan">
+        ← Retour
+      </button>
+      <div className="flex gap-2.5">
+        <div className="flex-1"><label className={labelCls}>Prénom</label><input value={form.firstName} onChange={(e) => upd("firstName", e.target.value)} required className={inputCls} /></div>
+        <div className="flex-1"><label className={labelCls}>Nom</label><input value={form.lastName} onChange={(e) => upd("lastName", e.target.value)} required className={inputCls} /></div>
       </div>
-      <div><label style={lbl}>Email</label><input type="email" value={form.email} onChange={e => upd("email", e.target.value)} required style={inp} /></div>
-      <div style={{ display: "flex", gap: 10 }}>
-        <div style={{ flex: 1 }}><label style={lbl}>Ligue actuelle</label>
-          <select value={form.current_league} onChange={e => upd("current_league", e.target.value)} style={{ ...inp, cursor: "pointer" }}>
+      <div><label className={labelCls}>Email</label><input type="email" value={form.email} onChange={(e) => upd("email", e.target.value)} required className={inputCls} /></div>
+      <div className="flex gap-2.5">
+        <div className="flex-1">
+          <label className={labelCls}>Ligue actuelle</label>
+          <select value={form.current_league} onChange={(e) => upd("current_league", e.target.value)} className={`${inputCls} cursor-pointer`}>
             <option value="">—</option><option value="lnh">LNH</option><option value="proligue">Proligue</option><option value="starligue">Starligue</option><option value="d1f">D1 Féminine</option><option value="d2f">D2 Féminine</option><option value="d2m">D2 Masculine</option>
           </select>
         </div>
-        <div style={{ flex: 1 }}><label style={lbl}>Fin de contrat</label><input type="date" value={form.contract_end_date} onChange={e => upd("contract_end_date", e.target.value)} style={inp} /></div>
+        <div className="flex-1"><label className={labelCls}>Fin de contrat</label><input type="date" value={form.contract_end_date} onChange={(e) => upd("contract_end_date", e.target.value)} className={inputCls} /></div>
       </div>
       <div>
-        <label style={lbl}>Mot de passe</label>
-        <div style={{ position: "relative" }}>
-          <input type={showPassword ? "text" : "password"} value={form.password} onChange={e => upd("password", e.target.value)} required placeholder="Minimum 6 caractères" style={{ ...inp, paddingRight: 60 }} />
-          <button type="button" onClick={() => setShowPassword(!showPassword)} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: C.dim, fontSize: 11, cursor: "pointer" }}>{showPassword ? "Masquer" : "Voir"}</button>
+        <label className={labelCls}>Mot de passe</label>
+        <div className="relative">
+          <input type={showPassword ? "text" : "password"} value={form.password} onChange={(e) => upd("password", e.target.value)} required placeholder="Minimum 6 caractères" className={`${inputCls} pr-16`} />
+          <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11.5px] font-semibold text-v2-muted transition-colors hover:text-v2-cyan">
+            {showPassword ? "Masquer" : "Voir"}
+          </button>
         </div>
       </div>
-      <div><label style={lbl}>Confirmer le mot de passe</label><input type="password" value={form.confirmPassword} onChange={e => upd("confirmPassword", e.target.value)} required style={inp} /></div>
-      {error && <div style={{ padding: "10px 14px", borderRadius: 10, background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)", color: "#EF4444", fontSize: 12 }}>{error}</div>}
-      <button type="submit" disabled={loading} style={{ padding: "14px", borderRadius: 12, border: "none", background: loading ? "rgba(255,255,255,0.06)" : `linear-gradient(135deg, ${C.primary}, ${C.primaryDark})`, color: loading ? C.dim : "#fff", fontSize: 14, fontWeight: 700, cursor: loading ? "not-allowed" : "pointer", marginTop: 4 }}>{loading ? "Création..." : "Créer mon compte"}</button>
+      <div><label className={labelCls}>Confirmer le mot de passe</label><input type="password" value={form.confirmPassword} onChange={(e) => upd("confirmPassword", e.target.value)} required className={inputCls} /></div>
+      {error && <div className="rounded-[10px] border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-[12px] font-medium text-red-400">{error}</div>}
+      <button type="submit" disabled={loading} className="mt-1 w-full rounded-xl py-3.5 text-[14px] font-extrabold text-[#04222B] transition-all enabled:hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40" style={{ background: "linear-gradient(135deg,var(--color-v2-cyan),#18A8C8)", boxShadow: "0 8px 24px -8px rgba(58,216,240,.5)" }}>
+        {loading ? "Création…" : "Créer mon compte"}
+      </button>
     </form>
   );
 }
@@ -176,7 +389,7 @@ function EntrepriseForm({ onBack }) {
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const upd = (k, v) => setForm(p => ({ ...p, [k]: v }));
+  const upd = (k, v) => setForm((p) => ({ ...p, [k]: v }));
 
   const submit = async (e) => {
     e.preventDefault();
@@ -232,38 +445,41 @@ function EntrepriseForm({ onBack }) {
     window.location.href = "/entreprise";
   };
 
-  const inp = { width: "100%", padding: "12px 14px", borderRadius: 12, border: `1px solid ${C.border}`, background: "rgba(255,255,255,0.04)", color: C.text, fontSize: 13, outline: "none", fontFamily: "inherit", boxSizing: "border-box" };
-  const lbl = { fontSize: 10, color: C.dim, textTransform: "uppercase", letterSpacing: 1.5, fontWeight: 600, marginBottom: 6, display: "block" };
-
   return (
-    <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      <button type="button" onClick={onBack} style={{ alignSelf: "flex-start", background: "none", border: "none", color: C.dim, fontSize: 12, cursor: "pointer", marginBottom: 4 }}>← Retour</button>
-      <div style={{ display: "flex", gap: 10 }}>
-        <div style={{ flex: 1 }}><label style={lbl}>Prénom</label><input value={form.firstName} onChange={e => upd("firstName", e.target.value)} required style={inp} /></div>
-        <div style={{ flex: 1 }}><label style={lbl}>Nom</label><input value={form.lastName} onChange={e => upd("lastName", e.target.value)} required style={inp} /></div>
+    <form onSubmit={submit} className="flex flex-col gap-3.5">
+      <button type="button" onClick={onBack} className="self-start text-[12px] text-v2-muted transition-colors hover:text-v2-cyan">
+        ← Retour
+      </button>
+      <div className="flex gap-2.5">
+        <div className="flex-1"><label className={labelCls}>Prénom</label><input value={form.firstName} onChange={(e) => upd("firstName", e.target.value)} required className={inputCls} /></div>
+        <div className="flex-1"><label className={labelCls}>Nom</label><input value={form.lastName} onChange={(e) => upd("lastName", e.target.value)} required className={inputCls} /></div>
       </div>
-      <div><label style={lbl}>Email</label><input type="email" value={form.email} onChange={e => upd("email", e.target.value)} required style={inp} /></div>
-      <div><label style={lbl}>Nom de l'entreprise</label><input value={form.companyName} onChange={e => upd("companyName", e.target.value)} required style={inp} /></div>
-      <div style={{ display: "flex", gap: 10 }}>
-        <div style={{ flex: 1 }}>
-          <label style={lbl}>Secteur</label>
-          <select value={form.companySector} onChange={e => upd("companySector", e.target.value)} required style={{ ...inp, cursor: "pointer" }}>
+      <div><label className={labelCls}>Email</label><input type="email" value={form.email} onChange={(e) => upd("email", e.target.value)} required className={inputCls} /></div>
+      <div><label className={labelCls}>Nom de l&apos;entreprise</label><input value={form.companyName} onChange={(e) => upd("companyName", e.target.value)} required className={inputCls} /></div>
+      <div className="flex gap-2.5">
+        <div className="flex-1">
+          <label className={labelCls}>Secteur</label>
+          <select value={form.companySector} onChange={(e) => upd("companySector", e.target.value)} required className={`${inputCls} cursor-pointer`}>
             <option value="">—</option>
-            {SECTORS.filter(s => s.id !== "autre").map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
+            {SECTORS.filter((s) => s.id !== "autre").map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
           </select>
         </div>
-        <div style={{ flex: 1 }}><label style={lbl}>Ville</label><input value={form.companyCity} onChange={e => upd("companyCity", e.target.value)} required style={inp} /></div>
+        <div className="flex-1"><label className={labelCls}>Ville</label><input value={form.companyCity} onChange={(e) => upd("companyCity", e.target.value)} required className={inputCls} /></div>
       </div>
       <div>
-        <label style={lbl}>Mot de passe</label>
-        <div style={{ position: "relative" }}>
-          <input type={showPassword ? "text" : "password"} value={form.password} onChange={e => upd("password", e.target.value)} required placeholder="Minimum 6 caractères" style={{ ...inp, paddingRight: 60 }} />
-          <button type="button" onClick={() => setShowPassword(!showPassword)} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: C.dim, fontSize: 11, cursor: "pointer" }}>{showPassword ? "Masquer" : "Voir"}</button>
+        <label className={labelCls}>Mot de passe</label>
+        <div className="relative">
+          <input type={showPassword ? "text" : "password"} value={form.password} onChange={(e) => upd("password", e.target.value)} required placeholder="Minimum 6 caractères" className={`${inputCls} pr-16`} />
+          <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11.5px] font-semibold text-v2-muted transition-colors hover:text-v2-cyan">
+            {showPassword ? "Masquer" : "Voir"}
+          </button>
         </div>
       </div>
-      <div><label style={lbl}>Confirmer le mot de passe</label><input type="password" value={form.confirmPassword} onChange={e => upd("confirmPassword", e.target.value)} required style={inp} /></div>
-      {error && <div style={{ padding: "10px 14px", borderRadius: 10, background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)", color: "#EF4444", fontSize: 12 }}>{error}</div>}
-      <button type="submit" disabled={loading} style={{ padding: "14px", borderRadius: 12, border: "none", background: loading ? "rgba(255,255,255,0.06)" : `linear-gradient(135deg, ${C.accent}, #991B1B)`, color: loading ? C.dim : "#fff", fontSize: 14, fontWeight: 700, cursor: loading ? "not-allowed" : "pointer", marginTop: 4 }}>{loading ? "Création..." : "Créer le compte entreprise"}</button>
+      <div><label className={labelCls}>Confirmer le mot de passe</label><input type="password" value={form.confirmPassword} onChange={(e) => upd("confirmPassword", e.target.value)} required className={inputCls} /></div>
+      {error && <div className="rounded-[10px] border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-[12px] font-medium text-red-400">{error}</div>}
+      <button type="submit" disabled={loading} className="mt-1 w-full rounded-xl py-3.5 text-[14px] font-extrabold text-[#2B1004] transition-all enabled:hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40" style={{ background: "linear-gradient(135deg,var(--color-v2-orange),#E85A17)", boxShadow: "0 8px 24px -8px rgba(255,122,69,.5)" }}>
+        {loading ? "Création…" : "Créer le compte entreprise"}
+      </button>
     </form>
   );
 }

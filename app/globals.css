@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  /* 🇫🇷 Bleu Blanc Rouge — HandballConnect */
-  --background: #fafbfe;
-  --foreground: #0f1729;
+  /* Thème clair par défaut (V2) */
+  --background: #f3f5f9;
+  --foreground: #0b1526;
 
   /* Bleu */
   --hc-blue-50: #eef3ff;
@@ -74,19 +74,97 @@
   --color-hc-gray-600: var(--hc-gray-600);
 
   --color-hc-gold: var(--hc-gold);
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: var(--hc-blue-900);
-    --foreground: #f0f2f7;
-  }
+  /* Navy */
+  --color-navy: #060a14;
+  --color-navy-mid: #0c1222;
+  --color-navy-light: #111a2e;
+
+  /* Accent colors */
+  --color-hc-cyan: #2dd4bf;
+  --color-hc-orange: #fb923c;
+  --color-hc-yellow: #facc15;
+  --color-hc-blue: var(--hc-blue-500);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-inter), var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* ────────────────────────────────────────────
+   V2 — Design system (thème clair, validé 30/11/2026)
+   Base claire + accents handball (orange ballon, bleu, cyan)
+   ──────────────────────────────────────────── */
+@theme {
+  --color-v2-board: #f3f5f9;
+  --color-v2-navy: #ffffff;
+  --color-v2-navy-mid: #edf1f7;
+  --color-v2-panel: #ffffff;
+  --color-v2-panel-2: #e7edf5;
+  --color-v2-line: rgba(13, 30, 58, 0.1);
+  --color-v2-field: rgba(13, 30, 58, 0.045);
+  --color-v2-cyan: #0e7490;
+  --color-v2-blue: #2e6bf0;
+  --color-v2-orange: #ea580c;
+  --color-v2-gold: #b8892b;
+  --color-v2-green: #059669;
+  --color-v2-text: #0b1526;
+  --color-v2-muted: rgba(11, 21, 38, 0.6);
+  --color-v2-muted-2: rgba(11, 21, 38, 0.4);
+}
+
+/* Cartes signature sombres (carte joueur, compte à rebours mercato) :
+   ré-injecte les valeurs sombres dans un sous-arbre du thème clair */
+.card-dark {
+  --color-v2-text: #eff5fd;
+  --color-v2-muted: rgba(190, 212, 238, 0.58);
+  --color-v2-muted-2: rgba(190, 212, 238, 0.36);
+  --color-v2-line: rgba(148, 183, 229, 0.12);
+  --color-v2-cyan: #3ad8f0;
+  --color-v2-orange: #ff7a45;
+  --color-v2-gold: #f2c14e;
+  --color-v2-green: #34d399;
+}
+
+/* inline : ces tokens référencent les variables posées par next/font,
+   elles doivent être résolues au niveau de l'élément, pas de :root */
+@theme inline {
+  --font-display: var(--font-bebas), "Impact", sans-serif;
+  --font-v2-body: var(--font-inter), system-ui, sans-serif;
+}
+
+/* Animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 6px currentColor; }
+  50% { opacity: 0.6; box-shadow: 0 0 2px currentColor; }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-glow-pulse {
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+.animate-fade-up {
+  animation: fade-up 0.5s ease-out both;
+}
+
+.stagger-2 {
+  animation-delay: 0.2s;
 }
 
 /* ────────────────────────────────────────────

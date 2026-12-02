@@ -18,7 +18,7 @@ export async function POST(req) {
           price_data: {
             currency: "eur",
             product_data: {
-              name: "Abonnement Annuel Handball Connect Entreprise",
+              name: "Abonnement Annuel HandballConnect Entreprise",
               description: "Accès illimité à la plateforme de recrutement de handballeurs pros pendant 1 an.",
             },
             unit_amount: ANNUAL_PRICE_CENTS,

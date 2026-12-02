@@ -26,10 +26,10 @@ export default function SoutenirPage() {
 
       <div style={{ width: 480, padding: "40px 36px", background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 24, backdropFilter: "blur(20px)", position: "relative", zIndex: 1 }}>
         <div style={{ textAlign: "center", marginBottom: 32 }}>
-          <img src="/logo.png" alt="Handball Connect" style={{ width: 80, height: 80, borderRadius: 16, objectFit: "cover", marginBottom: 16, display: "block", marginLeft: "auto", marginRight: "auto" }}/>
+          <img src="/logo.png" alt="HandballConnect" style={{ width: 80, height: 80, borderRadius: 16, objectFit: "cover", marginBottom: 16, display: "block", marginLeft: "auto", marginRight: "auto" }}/>
           <h1 style={{ fontSize: 28, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: 4, color: "#fff", margin: "0 0 8px" }}>SOUTENIR <span style={{ color: "#FF6B35" }}>LE PROJET</span></h1>
           <p style={{ fontSize: 13, color: "rgba(255,255,255,0.4)", margin: 0, lineHeight: 1.7, maxWidth: 380, marginLeft: "auto", marginRight: "auto" }}>
-            Handball Connect est gratuit et accessible a tous. Si la plateforme vous a ete utile, vous pouvez contribuer librement au developpement du projet.
+            HandballConnect est gratuit et accessible a tous. Si la plateforme vous a ete utile, vous pouvez contribuer librement au developpement du projet.
           </p>
         </div>
 
@@ -101,7 +101,7 @@ export default function SoutenirPage() {
 
         <div style={{ marginTop: 20, padding: "14px 16px", background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 12 }}>
           <p style={{ fontSize: 11, color: "rgba(255,255,255,0.3)", lineHeight: 1.7, margin: 0, textAlign: "center" }}>
-            Paiement securise par Stripe. Contribution unique, sans abonnement. Handball Connect est edite par Joker Team SAS. Votre soutien finance directement le developpement de la plateforme.
+            Paiement securise par Stripe. Contribution unique, sans abonnement. HandballConnect est edite par Joker Team SAS. Votre soutien finance directement le developpement de la plateforme.
           </p>
         </div>
 
@@ -109,7 +109,7 @@ export default function SoutenirPage() {
           <Link href="/dashboard" style={{ fontSize: 13, color: "rgba(255,255,255,0.3)", textDecoration: "none" }}>← Retour au dashboard</Link>
         </div>
 
-        <p style={{ textAlign: "center", fontSize: 10, color: "rgba(255,255,255,0.1)", marginTop: 16, marginBottom: 0 }}>Handball Connect — Joker Team SAS © {new Date().getFullYear()}</p>
+        <p style={{ textAlign: "center", fontSize: 10, color: "rgba(255,255,255,0.1)", marginTop: 16, marginBottom: 0 }}>HandballConnect — Joker Team SAS © {new Date().getFullYear()}</p>
       </div>
     </div>
   );

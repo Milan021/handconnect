@@ -232,7 +232,7 @@ export default function AnnoncesPage() {
             <div style={{ display: "flex", alignItems: "center", gap: 10, alignSelf: isMobile ? "flex-start" : "auto" }}>
               <div style={{ width: 36, height: 36, borderRadius: 11, background: `linear-gradient(135deg, ${C.primary}, ${C.accent})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17, boxShadow: `0 4px 16px ${C.primary}30` }}>🤾</div>
               <div>
-                <h1 style={{ fontSize: isMobile ? 18 : 22, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: isMobile ? 2 : 3, color: "#fff", lineHeight: 1, margin: 0 }}>HANDBALL<span style={{ color: C.primary }}>CONNECT</span></h1>
+                <h1 style={{ fontSize: isMobile ? 18 : 22, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: isMobile ? 2 : 3, color: "#fff", lineHeight: 1, margin: 0 }}>HANDBALLCONNECT<span style={{ color: C.primary }}>AI</span></h1>
                 <span style={{ fontSize: 9, color: C.dim, letterSpacing: 2, fontWeight: 600 }}>ESPACE JOUEUR</span>
               </div>
             </div>

@@ -1,5 +1,5 @@
 -- ============================================================
--- HandballConnect — Migration 007
+-- HandballConnectAI — Migration 007
 -- Champs profil entraîneur (diplôme, spécialités, expérience)
 -- À exécuter dans Supabase > SQL Editor
 -- ============================================================

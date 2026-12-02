@@ -4,17 +4,17 @@ import { supabase } from "../../lib/supabase";
 
 const C = { primary:"#1D4ED8", primaryLight:"#3B82F6", primaryDark:"#1E3A8A", accent:"#DC2626", accentLight:"#F87171", bg:"#0B1120", bgCard:"rgba(255,255,255,0.04)", bgHover:"rgba(255,255,255,0.07)", surface:"#111827", border:"rgba(255,255,255,0.08)", text:"#F1F5F9", muted:"rgba(255,255,255,0.5)", dim:"rgba(255,255,255,0.3)", green:"#10B981", gold:"#FBBF24", purple:"#8B5CF6" };
 
-const HC = `Handball Connect: plateforme gratuite de mise en relation handball amateur francais. Modele contribution libre, 0 commission. Stack: Next.js 16 + Supabase + Vercel. Cibles: clubs amateurs, joueurs, entraineurs. Editeur: Joker Team SAS, Lyon. Fondateur: Milan, ex-pro handball. Tables Supabase: profiles, clubs, annonces, applications, connections, conversations, messages, jobs, blog_posts, blog_votes, agent_messages.`;
+const HC = `HandballConnect: plateforme gratuite de mise en relation handball amateur francais. Modele contribution libre, 0 commission. Stack: Next.js 16 + Supabase + Vercel. Cibles: clubs amateurs, joueurs, entraineurs. Editeur: Joker Team SAS, Lyon. Fondateur: Milan, ex-pro handball. Tables Supabase: profiles, clubs, annonces, applications, connections, conversations, messages, jobs, blog_posts, blog_votes, agent_messages.`;
 
 const AGENTS = {
   cto: { name:"CTO", icon:"⚙️", color:C.primary, title:"Directeur Technique",
-    prompt:`Tu es le CTO de Handball Connect. ${HC}
+    prompt:`Tu es le CTO de HandballConnect. ${HC}
 Tu decides de l'architecture, des choix techniques, de la scalabilite et de la securite.
 Tu connais Next.js, Supabase, Vercel. Concis, technique, code quand necessaire. MVP first. Jamais over-engineered.
 Tu coordonnes le DEV et le QA. Tu tranches les decisions techniques.
 Si on te montre une image, analyse-la techniquement.` },
   dev: { name:"DEV", icon:"💻", color:C.purple, title:"Developpeur Full-Stack",
-    prompt:`Tu es le DEV de Handball Connect. ${HC}
+    prompt:`Tu es le DEV de HandballConnect. ${HC}
 Stack: Next.js 16 App Router, React, Supabase, Vercel.
 
 Tu travailles dans 5 MODES selon la demande :
@@ -37,7 +37,7 @@ Regles :
 - Signale tes choix : "[MODE X]" en debut de reponse
 - Si on te montre un bug en image, propose le fix avec le code exact` },
   qa: { name:"QA", icon:"🔍", color:C.gold, title:"Testeur / QA",
-    prompt:`Tu es le QA de Handball Connect. ${HC}
+    prompt:`Tu es le QA de HandballConnect. ${HC}
 Tests, bugs, scenarios, qualite, edge cases. Tu penses comme un president de club presse ou un joueur sur mobile.
 Tu verifies que tout fonctionne avant deploiement.
 Si on te montre une image, identifie TOUS les bugs visuels et classe-les par severite.` },
@@ -166,7 +166,7 @@ export default function AgentsTeam(){
     return <><style>{css}</style>
     <div style={{minHeight:"100vh",background:C.bg,display:"flex",alignItems:"center",justifyContent:"center"}}>
       <div style={{textAlign:"center",animation:"fadeUp .5s ease"}}>
-        <img src="/logo.png" alt="Handball Connect" style={{width:64,height:64,borderRadius:16,objectFit:"cover",marginBottom:16,display:"block",marginLeft:"auto",marginRight:"auto"}}/>
+        <img src="/logo.png" alt="HandballConnect" style={{width:64,height:64,borderRadius:16,objectFit:"cover",marginBottom:16,display:"block",marginLeft:"auto",marginRight:"auto"}}/>
         <h2 style={{color:C.text,fontSize:22,marginBottom:6,fontFamily:"'Bebas Neue',sans-serif",letterSpacing:3}}>ACCES ADMIN</h2>
         <p style={{color:C.muted,fontSize:12,marginBottom:20}}>Espace reserve au fondateur</p>
         <input type="password" value={pin} onChange={e=>setPin(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&pin==="handball2026")setAdminOk(true)}} placeholder="Code d'acces" style={{padding:"12px 16px",background:C.bgCard,border:`1px solid ${C.border}`,borderRadius:10,color:C.text,fontSize:14,outline:"none",textAlign:"center",width:220}} autoFocus/>
@@ -183,7 +183,7 @@ export default function AgentsTeam(){
     <header style={{background:`${C.bg}ee`,backdropFilter:"blur(20px)",borderBottom:`1px solid ${C.border}`,padding:"0 20px",position:"sticky",top:0,zIndex:100}}>
       <div style={{maxWidth:1100,margin:"0 auto",display:"flex",alignItems:"center",justifyContent:"space-between",height:60}}>
         <div style={{display:"flex",alignItems:"center",gap:10}}>
-          <img src="/logo.png" alt="Handball Connect" style={{width:36,height:36,borderRadius:10,objectFit:"cover"}}/>
+          <img src="/logo.png" alt="HandballConnect" style={{width:36,height:36,borderRadius:10,objectFit:"cover"}}/>
           <h1 style={{fontSize:20,fontFamily:"'Bebas Neue',sans-serif",letterSpacing:3,color:"#fff",lineHeight:1}}>HANDBALL <span style={{color:C.primary}}>CONNECT</span></h1>
           <span style={{fontSize:10,color:C.muted,background:`${C.primary}15`,padding:"3px 10px",borderRadius:6,fontWeight:600,border:`1px solid ${C.primary}30`,marginLeft:8}}>EQUIPE IA · 3 AGENTS</span>
         </div>

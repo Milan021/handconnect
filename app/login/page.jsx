@@ -2,8 +2,12 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../../lib/supabase";
 import Link from "next/link";
+import { LogoMark } from "@/components/ui/Logo";
 
-const FONT_LINK = "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap";
+const inputCls =
+  "w-full rounded-xl border border-v2-line bg-v2-field px-4 py-3 text-[14px] text-v2-text outline-none transition-colors placeholder:text-v2-muted-2 focus:border-v2-cyan/60";
+const labelCls =
+  "mb-1.5 block text-[11px] font-bold uppercase tracking-[0.12em] text-v2-muted";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -44,41 +48,116 @@ export default function LoginPage() {
     else { window.location.href = "/dashboard"; }
   };
 
-  if (checking) return <div style={{ minHeight: "100vh", background: "#0A0E1A", display: "flex", alignItems: "center", justifyContent: "center", color: "rgba(255,255,255,0.3)", fontFamily: "'DM Sans', sans-serif" }}><link href={FONT_LINK} rel="stylesheet" />Chargement...</div>;
+  if (checking) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-v2-board text-[13px] text-v2-muted">
+        Chargement…
+      </div>
+    );
+  }
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0A0E1A", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'DM Sans', sans-serif", position: "relative", overflow: "hidden" }}>
-      <link href={FONT_LINK} rel="stylesheet" />
-      <div style={{ position: "absolute", width: 500, height: 500, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,107,53,0.08) 0%, transparent 70%)", top: -150, right: -100, pointerEvents: "none" }} />
-      <div style={{ position: "absolute", width: 400, height: 400, borderRadius: "50%", background: "radial-gradient(circle, rgba(59,130,246,0.05) 0%, transparent 70%)", bottom: -100, left: -100, pointerEvents: "none" }} />
-      <div style={{ width: 420, padding: 40, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 24, backdropFilter: "blur(20px)", position: "relative", zIndex: 1 }}>
-        <div style={{ textAlign: "center", marginBottom: 36 }}>
-          <img src="/logo.png" alt="Handball Connect" style={{ width: 130, height: 130, borderRadius: 24, objectFit: "cover", boxShadow: "0 16px 48px rgba(255,107,53,0.2)", marginBottom: 20, display: "block", marginLeft: "auto", marginRight: "auto" }}/>
-          <h1 style={{ fontSize: 30, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: 5, color: "#fff", margin: "0 0 10px" }}>HANDBALL <span style={{ color: "#FF6B35" }}>CONNECT</span></h1>
-          <p style={{ fontSize: 12, color: "rgba(255,255,255,0.4)", margin: 0, lineHeight: 1.6, maxWidth: 300, marginLeft: "auto", marginRight: "auto" }}>Connectons le handball amateur avec le monde professionnel</p>
+    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-v2-board px-5 py-12">
+      {/* Lueurs */}
+      <div className="pointer-events-none absolute -top-32 right-[-10%] h-[420px] w-[420px] rounded-full bg-v2-cyan/[0.07] blur-[100px]" />
+      <div className="pointer-events-none absolute -bottom-32 left-[-10%] h-[360px] w-[360px] rounded-full bg-v2-orange/[0.06] blur-[100px]" />
+
+      <div
+        className="relative w-full max-w-[400px] rounded-3xl border border-v2-line p-8"
+        style={{
+          background: "linear-gradient(160deg,var(--color-v2-panel),var(--color-v2-navy-mid))",
+          boxShadow: "0 40px 80px -30px rgba(0,0,0,.6)",
+        }}
+      >
+        {/* En-tête */}
+        <div className="mb-8 text-center">
+          <span className="mx-auto mb-4 inline-flex">
+            <LogoMark size={56} />
+          </span>
+          <h1 className="font-display text-[30px] leading-none tracking-[0.03em] text-v2-text">
+            HANDBALLCONNECT
+          </h1>
+          <p className="mt-2 text-[12.5px] leading-relaxed text-v2-muted">
+            La plateforme des transferts du handball — joueuses, joueurs pro et clubs.
+          </p>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+
+        {/* Formulaire */}
+        <form onSubmit={handleLogin} className="flex flex-col gap-4">
           <div>
-            <label style={{ fontSize: 11, color: "rgba(255,255,255,0.4)", fontWeight: 600, letterSpacing: 0.5, display: "block", marginBottom: 6 }}>EMAIL</label>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="votre@email.com" style={{ width: "100%", padding: "13px 16px", borderRadius: 12, border: error ? "1px solid rgba(239,68,68,0.4)" : "1px solid rgba(255,255,255,0.1)", background: "rgba(255,255,255,0.04)", color: "#fff", fontSize: 14, outline: "none", fontFamily: "'DM Sans', sans-serif", boxSizing: "border-box" }} />
+            <label htmlFor="email" className={labelCls}>Email</label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="votre@email.com"
+              autoComplete="email"
+              className={inputCls}
+              style={error ? { borderColor: "rgba(239,68,68,.5)" } : undefined}
+            />
           </div>
+
           <div>
-            <label style={{ fontSize: 11, color: "rgba(255,255,255,0.4)", fontWeight: 600, letterSpacing: 0.5, display: "block", marginBottom: 6 }}>MOT DE PASSE</label>
-            <div style={{ position: "relative" }}>
-              <input type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••••" onKeyDown={(e) => { if (e.key === "Enter") handleLogin(e); }} style={{ width: "100%", padding: "13px 44px 13px 16px", borderRadius: 12, border: error ? "1px solid rgba(239,68,68,0.4)" : "1px solid rgba(255,255,255,0.1)", background: "rgba(255,255,255,0.04)", color: "#fff", fontSize: 14, outline: "none", fontFamily: "'DM Sans', sans-serif", boxSizing: "border-box" }} />
-              <button type="button" onClick={() => setShowPassword(!showPassword)} style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "rgba(255,255,255,0.3)", cursor: "pointer", fontSize: 12, padding: 0, fontFamily: "'DM Sans', sans-serif" }}>{showPassword ? "Masquer" : "Voir"}</button>
+            <label htmlFor="password" className={labelCls}>Mot de passe</label>
+            <div className="relative">
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••••"
+                autoComplete="current-password"
+                className={`${inputCls} pr-16`}
+                style={error ? { borderColor: "rgba(239,68,68,.5)" } : undefined}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[12px] font-semibold text-v2-muted transition-colors hover:text-v2-cyan"
+              >
+                {showPassword ? "Masquer" : "Voir"}
+              </button>
             </div>
           </div>
-          {error && (<div style={{ padding: "10px 14px", borderRadius: 10, background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.2)", color: "#EF4444", fontSize: 12, fontWeight: 500 }}>{error}</div>)}
-          <button onClick={handleLogin} disabled={loading || !email || !password} style={{ padding: "14px 20px", borderRadius: 12, border: "none", background: loading || !email || !password ? "rgba(255,107,53,0.2)" : "linear-gradient(135deg, #FF6B35, #C13C00)", color: loading || !email || !password ? "rgba(255,255,255,0.3)" : "#fff", fontSize: 14, fontWeight: 700, cursor: loading || !email || !password ? "not-allowed" : "pointer", fontFamily: "'DM Sans', sans-serif", letterSpacing: 1, transition: "all 0.3s", boxShadow: loading || !email || !password ? "none" : "0 4px 20px rgba(255,107,53,0.3)", marginTop: 4 }}>{loading ? "Connexion en cours..." : "SE CONNECTER"}</button>
-          <div style={{ textAlign: "center", marginTop: 4 }}>
-            <Link href="/forgot-password" style={{ fontSize: 12, color: "rgba(255,255,255,0.45)", textDecoration: "none", fontWeight: 500 }}>Mot de passe oublié ?</Link>
+
+          {error && (
+            <div className="rounded-[10px] border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-[12.5px] font-medium text-red-400">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading || !email || !password}
+            className="mt-1 w-full rounded-xl py-3.5 text-[14px] font-extrabold text-[#04222B] transition-all enabled:hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40"
+            style={{
+              background: "linear-gradient(135deg,var(--color-v2-cyan),#18A8C8)",
+              boxShadow: "0 8px 24px -8px rgba(58,216,240,.5)",
+            }}
+          >
+            {loading ? "Connexion en cours…" : "Se connecter"}
+          </button>
+
+          <div className="text-center">
+            <Link
+              href="/forgot-password"
+              className="text-[12.5px] font-medium text-v2-muted transition-colors hover:text-v2-cyan"
+            >
+              Mot de passe oublié ?
+            </Link>
           </div>
+        </form>
+
+        {/* Pied */}
+        <div className="mt-6 border-t border-v2-line pt-5 text-center">
+          <p className="text-[13px] text-v2-muted">
+            Pas encore de compte ?{" "}
+            <Link href="/register" className="font-bold text-v2-cyan hover:underline">
+              Créer mon profil gratuitement
+            </Link>
+          </p>
         </div>
-        <div style={{ textAlign: "center", marginTop: 24 }}>
-          <p style={{ fontSize: 13, color: "rgba(255,255,255,0.35)" }}>Pas encore de compte ? <Link href="/register" style={{ color: "#FF6B35", fontWeight: 600, textDecoration: "none" }}>S{"'"}inscrire gratuitement</Link></p>
-        </div>
-        <p style={{ textAlign: "center", fontSize: 10, color: "rgba(255,255,255,0.15)", marginTop: 20, marginBottom: 0 }}>Handball Connect © {new Date().getFullYear()}</p>
       </div>
     </div>
   );

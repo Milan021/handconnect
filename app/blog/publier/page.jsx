@@ -137,7 +137,7 @@ export default function BlogPublierPage() {
           </div>
         </div>
 
-        <p style={{textAlign:"center",fontSize:10,color:"rgba(255,255,255,0.1)",marginTop:20,marginBottom:0}}>Handball Connect — Joker Team SAS © {new Date().getFullYear()}</p>
+        <p style={{textAlign:"center",fontSize:10,color:"rgba(255,255,255,0.1)",marginTop:20,marginBottom:0}}>HandballConnect — Joker Team SAS © {new Date().getFullYear()}</p>
       </div>
     </div>
   );

@@ -63,37 +63,37 @@ const icons = {
 };
 
 const playerTabs: Tab[] = [
-  { href: "/demo/joueur", label: "Accueil", icon: icons.home },
-  { href: "/demo/joueur/carte", label: "Carte", icon: icons.card },
-  { href: "/demo/joueur/annonces", label: "Annonces", icon: icons.send },
-  { href: "/demo/joueur/mercato", label: "Mercato", icon: icons.stopwatch },
-  { href: "/demo/joueur/profil", label: "Profil", icon: icons.user },
+  { href: "/app/joueur", label: "Accueil", icon: icons.home },
+  { href: "/app/joueur/carte", label: "Carte", icon: icons.card },
+  { href: "/app/joueur/annonces", label: "Annonces", icon: icons.send },
+  { href: "/app/joueur/mercato", label: "Mercato", icon: icons.stopwatch },
+  { href: "/app/joueur/profil", label: "Profil", icon: icons.user },
 ];
 
 const clubTabs: Tab[] = [
-  { href: "/demo/club/pipeline", label: "Pipeline", icon: icons.kanban },
-  { href: "/demo/club/matchs", label: "Matchs", icon: icons.trophy },
-  { href: "/demo/club/annonces", label: "Annonces", icon: icons.send },
-  { href: "/demo/club/messages", label: "Messages", icon: icons.chat },
-  { href: "/demo/club/mercato", label: "Mercato", icon: icons.stopwatch },
-  { href: "/demo/club/profil", label: "Club", icon: icons.shield },
+  { href: "/app/club/pipeline", label: "Pipeline", icon: icons.kanban },
+  { href: "/app/club/matchs", label: "Matchs", icon: icons.trophy },
+  { href: "/app/club/annonces", label: "Annonces", icon: icons.send },
+  { href: "/app/club/messages", label: "Messages", icon: icons.chat },
+  { href: "/app/club/mercato", label: "Mercato", icon: icons.stopwatch },
+  { href: "/app/club/profil", label: "Club", icon: icons.shield },
 ];
 
 const agentTabs: Tab[] = [
-  { href: "/demo/agent/prospection", label: "Prospection", icon: icons.kanban },
-  { href: "/demo/agent/annonces", label: "Annonces", icon: icons.send },
-  { href: "/demo/agent/messages", label: "Messages", icon: icons.chat },
-  { href: "/demo/agent/profil", label: "Agent", icon: icons.user },
+  { href: "/app/agent/prospection", label: "Prospection", icon: icons.kanban },
+  { href: "/app/agent/annonces", label: "Annonces", icon: icons.send },
+  { href: "/app/agent/messages", label: "Messages", icon: icons.chat },
+  { href: "/app/agent/profil", label: "Agent", icon: icons.user },
 ];
 
 export function TabBar() {
   const pathname = usePathname();
 
-  const tabs = pathname.startsWith("/demo/club")
+  const tabs = pathname.startsWith("/app/club")
     ? clubTabs
-    : pathname.startsWith("/demo/agent")
+    : pathname.startsWith("/app/agent")
       ? agentTabs
-      : pathname.startsWith("/demo/joueur")
+      : pathname.startsWith("/app/joueur")
         ? playerTabs
         : null;
 

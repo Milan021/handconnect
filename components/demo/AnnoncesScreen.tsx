@@ -84,7 +84,7 @@ function RealAnnonces({
     <main className="pt-6">
       <div className="flex items-center justify-between px-1">
         <h1 className="text-[22px] font-extrabold tracking-tight">Annonces</h1>
-        <Link href="/demo/club/publier">
+        <Link href="/app/club/publier">
           <Pill on className="rounded-xl">+ Publier</Pill>
         </Link>
       </div>
@@ -102,7 +102,7 @@ function RealAnnonces({
               et active les alertes pour être notifié dès qu'un club publie.
             </p>
             <Link
-              href="/demo/joueur/profil"
+              href="/app/joueur/profil"
               className="mt-4 inline-block rounded-[12px] px-5 py-2.5 text-[12.5px] font-extrabold text-white"
               style={{ background: "linear-gradient(135deg,var(--color-v2-cyan),#0891B2)" }}
             >

@@ -133,7 +133,7 @@ export function MessagesScreen({ basePath }: { basePath: string }) {
               Postule à une annonce ou contacte un club — la conversation se crée automatiquement.
             </p>
             <Link
-              href="/demo/joueur/annonces"
+              href="/app/joueur/annonces"
               className="mt-4 inline-block rounded-[12px] px-5 py-2.5 text-[12.5px] font-extrabold text-white"
               style={{ background: "linear-gradient(135deg,var(--color-v2-cyan),#0891B2)" }}
             >

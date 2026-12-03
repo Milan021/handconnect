@@ -174,7 +174,7 @@ export function Hero() {
             </Link>
             <span className="h-3 w-px bg-white/10" />
             <Link
-              href="/demo"
+              href="/app"
               className="font-semibold text-white/40 hover:text-hc-cyan transition-colors"
             >
               Explorer la démo V2 →
@@ -201,7 +201,7 @@ export function Hero() {
             {/* Encoche */}
             <div className="absolute left-1/2 top-3 z-10 h-[22px] w-[90px] -translate-x-1/2 rounded-full border border-white/5 bg-[#03070F]" />
             <iframe
-              src="/demo/carte"
+              src="/app/carte"
               title="Aperçu de l'application HandballConnect — carte joueur"
               className="h-[640px] w-full pointer-events-none"
               tabIndex={-1}

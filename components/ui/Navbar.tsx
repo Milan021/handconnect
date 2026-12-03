@@ -8,14 +8,14 @@ const links = [
   { href: "/", label: "Accueil" },
   { href: "/emploi", label: "Emploi" },
   { href: "/tarifs", label: "Tarifs" },
-  { href: "/demo", label: "Démo" },
+  { href: "/app", label: "Démo" },
 ];
 
 export function Navbar() {
   const pathname = usePathname();
 
-  // La landing éditoriale (/) et les écrans V2 (/demo) ont leur propre chrome
-  if (pathname === "/" || pathname.startsWith("/demo")) return null;
+  // La landing éditoriale (/) et les écrans V2 (/app) ont leur propre chrome
+  if (pathname === "/" || pathname.startsWith("/app")) return null;
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50" style={{ background: "#0E1B33" }}>

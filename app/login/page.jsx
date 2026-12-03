@@ -17,6 +17,12 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [checking, setChecking] = useState(true);
 
+  // Redirection post-login selon le rôle (l'app V2)
+  const appHome = (ut) =>
+    ut === "club" ? "/app/club/pipeline" :
+    ut === "joueur" ? "/app/joueur" :
+    "/app";
+
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data: { user } }) => {
       if (user) {
@@ -24,7 +30,7 @@ export default function LoginPage() {
         if (profile?.role === "admin") window.location.href = "/admin";
         else if (profile?.user_type === "joueur_pro") window.location.href = "/pro";
         else if (profile?.user_type === "entreprise") window.location.href = "/entreprise";
-        else window.location.href = "/dashboard";
+        else window.location.href = appHome(profile?.user_type);
       } else {
         setChecking(false);
       }
@@ -45,7 +51,7 @@ export default function LoginPage() {
     if (profile?.role === "admin") { window.location.href = "/admin"; }
     else if (profile?.user_type === "joueur_pro") { window.location.href = "/pro"; }
     else if (profile?.user_type === "entreprise") { window.location.href = "/entreprise"; }
-    else { window.location.href = "/dashboard"; }
+    else { window.location.href = appHome(profile?.user_type); }
   };
 
   if (checking) {

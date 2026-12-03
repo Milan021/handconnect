@@ -5,26 +5,18 @@ import Link from "next/link";
 import { getSectorById, getSectorLabel, getSectorColor, SECTORS } from "../../lib/sectors";
 import { ATHLETE_SKILLS, getSkillLabel } from "../../lib/skills";
 import ChatWidget from "../../components/ChatWidget";
-import BetaFeedback from "../../components/BetaFeedback";
 import NotificationBell from "../../components/NotificationBell";
+import { Card, Chip, Eyebrow, Avatar } from "../../components/demo/ui";
 
-const C = {
-  primary: "#1D4ED8", primaryLight: "#3B82F6", primaryDark: "#1E3A8A",
-  accent: "#DC2626", accentLight: "#F87171",
-  bg: "#F3F5F9", bgCard: "rgba(11,21,38,0.04)", bgHover: "rgba(11,21,38,0.06)",
-  surface: "#FFFFFF", border: "rgba(11,21,38,0.10)",
-  text: "#0B1526", muted: "rgba(11,21,38,0.55)", dim: "rgba(11,21,38,0.40)",
-  green: "#10B981", greenBg: "rgba(16,185,129,0.12)", gold: "#FBBF24",
-};
+const CONTRACT_COLORS = { cdi: "#059669", cdd: "#2E6BF0", alternance: "#7C3AED", stage: "#D97706", interim: "#DC2626" };
+const LEVELS = ["lnh", "starligue", "proligue", "n1", "n2", "n3", "d1f", "d2f"];
 
-const CONTRACT_COLORS = { CDI: "#10B981", CDD: "#3B82F6", alternance: "#8B5CF6", stage: "#F59E0B", interim: "#EF4444" };
+const inputCls =
+  "w-full rounded-xl border border-v2-line bg-v2-field px-3 py-2.5 text-[13px] text-v2-text outline-none transition-colors placeholder:text-v2-muted-2 focus:border-v2-cyan/60";
+const labelCls = "mb-1.5 block text-[10.5px] font-bold uppercase tracking-[0.12em] text-v2-muted";
 
-function Bdg({ children, color = C.primary, filled }) {
-  return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "3px 10px", background: filled ? color : `${color}18`, color: filled ? "#fff" : color, borderRadius: 6, fontSize: 10, fontWeight: 700, border: `1px solid ${color}30`, letterSpacing: 0.8, textTransform: "uppercase", whiteSpace: "nowrap" }}>
-      {children}
-    </span>
-  );
+function Badge({ children, tone = "cyan" }) {
+  return <Chip tone={tone} className="text-[10px]">{children}</Chip>;
 }
 
 export default function ProDashboard() {
@@ -39,25 +31,21 @@ export default function ProDashboard() {
   const [appLoading, setAppLoading] = useState(true);
   const [selectedJob, setSelectedJob] = useState(null);
   const [editingProfile, setEditingProfile] = useState(false);
-  const [showFeedback, setShowFeedback] = useState(false);
 
-  // Chargement auth
   useEffect(() => {
-    async function init() {
+    (async () => {
       const { data: { user: u } } = await supabase.auth.getUser();
       if (!u) { window.location.href = "/login"; return; }
       setUser(u);
       const { data: p } = await supabase.from("profiles").select("*").eq("id", u.id).single();
       setProfile(p || {});
       setLoading(false);
-    }
-    init();
+    })();
   }, []);
 
-  // Chargement offres
   useEffect(() => {
     if (!user) return;
-    async function fetchJobs() {
+    (async () => {
       setJobsLoading(true);
       const { data } = await supabase
         .from("jobs")
@@ -67,14 +55,12 @@ export default function ProDashboard() {
         .order("created_at", { ascending: false });
       setJobs(data || []);
       setJobsLoading(false);
-    }
-    fetchJobs();
+    })();
   }, [user]);
 
-  // Chargement candidatures
   useEffect(() => {
     if (!user) return;
-    async function fetchApps() {
+    (async () => {
       setAppLoading(true);
       const { data } = await supabase
         .from("job_applications")
@@ -83,8 +69,7 @@ export default function ProDashboard() {
         .order("created_at", { ascending: false });
       setMyApplications(data || []);
       setAppLoading(false);
-    }
-    fetchApps();
+    })();
   }, [user]);
 
   const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(""), 3500); };
@@ -98,135 +83,139 @@ export default function ProDashboard() {
     return score;
   };
 
-  const sortedJobs = useMemo(() => {
-    return [...jobs].sort((a, b) => matchingScore(b) - matchingScore(a));
-  }, [jobs, profile]);
+  const sortedJobs = useMemo(
+    () => [...jobs].sort((a, b) => matchingScore(b) - matchingScore(a)),
+    [jobs, profile]
+  );
 
   const handleLogout = async () => { await supabase.auth.signOut(); window.location.href = "/login"; };
 
   if (loading) {
     return (
-      <div style={{ minHeight: "100vh", background: C.bg, display: "flex", alignItems: "center", justifyContent: "center", color: C.dim, fontSize: 14 }}>
-        Chargement...
+      <div className="flex min-h-dvh items-center justify-center bg-v2-board text-[13px] text-v2-muted">
+        Chargement…
       </div>
     );
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: C.bg, color: C.text, fontFamily: "'DM Sans', sans-serif" }}>
+    <div className="min-h-dvh bg-v2-board pb-16 text-v2-text">
       {toast && (
-        <div style={{ position: "fixed", top: 24, right: 24, padding: "14px 22px", borderRadius: 14, zIndex: 9999, background: toast.startsWith("❌") ? "rgba(239,68,68,0.15)" : "rgba(16,185,129,0.15)", backdropFilter: "blur(20px)", border: `1px solid ${toast.startsWith("❌") ? "rgba(239,68,68,0.3)" : "rgba(16,185,129,0.3)"}`, color: toast.startsWith("❌") ? "#FCA5A5" : "#6EE7B7", fontSize: 13, fontWeight: 600 }}>
+        <div className="fixed right-6 top-6 z-[9999] rounded-2xl border px-5 py-3.5 text-[13px] font-semibold backdrop-blur-xl"
+          style={{
+            background: toast.startsWith("❌") ? "rgba(239,68,68,0.12)" : "rgba(5,150,105,0.12)",
+            borderColor: toast.startsWith("❌") ? "rgba(239,68,68,0.3)" : "rgba(5,150,105,0.3)",
+            color: toast.startsWith("❌") ? "#DC2626" : "#059669",
+          }}>
           {toast}
         </div>
       )}
 
       {/* Header */}
-      <header style={{ background: "rgba(255,255,255,0.92)", backdropFilter: "blur(20px)", borderBottom: `1px solid ${C.border}`, padding: "0 24px", position: "sticky", top: 0, zIndex: 100 }}>
-        <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", height: 64 }}>
-          <Link href="/" style={{ display: "flex", alignItems: "center", gap: 12, textDecoration: "none" }}>
-            <div style={{ width: 38, height: 38, borderRadius: 12, background: `linear-gradient(135deg, ${C.primary}, ${C.accent})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, boxShadow: `0 4px 16px ${C.primary}30` }}>🤾</div>
+      <header className="sticky top-0 z-40 border-b border-v2-line bg-white/90 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-5">
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="grid h-9 w-9 place-items-center rounded-xl text-lg" style={{ background: "linear-gradient(135deg,#3AD8F0,#2E6BF0)" }}>🤾</span>
             <div>
-              <h1 style={{ fontSize: 22, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: 3, color: C.text, lineHeight: 1, margin: 0 }}>HANDBALLCONNECT</h1>
-              <span style={{ fontSize: 9, color: C.dim, letterSpacing: 2, fontWeight: 600 }}>ESPACE PRO</span>
+              <span className="font-display text-[18px] tracking-[0.03em]">HANDBALLCONNECT</span>
+              <span className="ml-2 text-[9px] font-bold uppercase tracking-[0.16em] text-v2-muted-2">Espace Pro</span>
             </div>
           </Link>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            {profile?.is_pro && (
-              <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "4px 12px", borderRadius: 8, background: `${C.gold}12`, border: `1px solid ${C.gold}25` }}>
-                <span style={{ fontSize: 10, fontWeight: 700, color: C.gold, textTransform: "uppercase", letterSpacing: 1 }}>PRO</span>
-              </div>
-            )}
-            <Link href="/coaching" style={{ padding: "8px 14px", borderRadius: 10, border: `1px solid ${C.border}`, background: "rgba(11,21,38,0.05)", color: C.dim, textDecoration: "none", fontSize: 11, fontWeight: 600 }}>🎓 Coaching</Link>
-            <button onClick={() => setShowFeedback(true)} style={{ padding: "8px 14px", borderRadius: 10, border: `1px solid ${C.border}`, background: "rgba(11,21,38,0.05)", color: C.dim, fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "'DM Sans', sans-serif" }}>💬 Feedback</button>
+          <div className="flex items-center gap-2">
+            {profile?.is_pro && <Chip tone="gold" className="text-[10px]">PRO</Chip>}
             <NotificationBell user={user} />
-            <button onClick={handleLogout} style={{ padding: "8px 14px", borderRadius: 10, border: "1px solid rgba(239,68,68,0.2)", background: "rgba(239,68,68,0.08)", color: "#EF4444", fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "'DM Sans', sans-serif" }}>🚪 Déconnexion</button>
+            <button onClick={handleLogout} className="rounded-lg border border-red-500/25 bg-red-500/[0.06] px-3 py-1.5 text-[11px] font-semibold text-red-500">
+              Déconnexion
+            </button>
           </div>
         </div>
       </header>
 
-      <main style={{ maxWidth: 1100, margin: "0 auto", padding: "32px 24px" }}>
-        {/* Welcome + Profile card */}
-        <div style={{ background: `linear-gradient(135deg, ${C.primary}10, ${C.accent}05)`, border: `1px solid ${C.primary}20`, borderRadius: 20, padding: 28, marginBottom: 24 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
-            <div style={{ width: 58, height: 58, borderRadius: 16, background: `${C.primary}15`, border: `1px solid ${C.primary}30`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26 }}>🎯</div>
-            <div style={{ flex: 1 }}>
-              <h2 style={{ fontSize: 26, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: 2, margin: 0, color: "#fff" }}>
-                Bienvenue, <span style={{ color: C.primary }}>{profile?.first_name || "Champion"}</span>
-              </h2>
-              <p style={{ fontSize: 13, color: C.muted, margin: "4px 0 0" }}>
+      <main className="mx-auto max-w-4xl px-5 py-7">
+        {/* Carte de bienvenue */}
+        <Card className="!mt-0" style={{ background: "linear-gradient(135deg,rgba(46,107,240,.08),rgba(14,116,144,.03))", borderColor: "rgba(46,107,240,.25)" }}>
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="grid h-14 w-14 flex-none place-items-center rounded-2xl text-2xl" style={{ background: "rgba(46,107,240,.12)", border: "1px solid rgba(46,107,240,.3)" }}>🎯</span>
+            <div className="min-w-0 flex-1">
+              <h1 className="font-display text-[26px] leading-none tracking-[0.02em]">
+                Bienvenue, <span className="text-v2-blue">{profile?.first_name || "Champion"}</span>
+              </h1>
+              <p className="mt-1 text-[12.5px] text-v2-muted">
                 {profile?.current_league ? `${profile.current_league.toUpperCase()} — ` : ""}
-                {profile?.contract_end_date ? `Fin de contrat : ${new Date(profile.contract_end_date).toLocaleDateString("fr-FR")}` : "Préparez votre reconversion"}
+                {profile?.contract_end_date
+                  ? `Fin de contrat : ${new Date(profile.contract_end_date).toLocaleDateString("fr-FR")}`
+                  : "Préparez votre reconversion"}
               </p>
             </div>
-            <button onClick={() => setEditingProfile(!editingProfile)} style={{ padding: "10px 20px", borderRadius: 10, border: `1px solid ${C.primary}30`, background: `${C.primary}10`, color: C.primaryLight, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+            <button onClick={() => setEditingProfile(!editingProfile)} className="rounded-xl border border-v2-blue/30 bg-v2-blue/[0.08] px-4 py-2.5 text-[12px] font-bold text-v2-blue">
               {editingProfile ? "Annuler" : "✏️ Mon profil reconversion"}
             </button>
           </div>
-        </div>
+        </Card>
 
-        {/* Profile Editor */}
         {editingProfile && (
-          <ProProfileEditor user={user} profile={profile} onSave={(p) => { setProfile(p); setEditingProfile(false); showToast("✅ Profil mis à jour"); }} onToast={showToast} />
+          <ProProfileEditor
+            user={user}
+            profile={profile}
+            onSave={(p) => { setProfile(p); setEditingProfile(false); showToast("✅ Profil mis à jour"); }}
+            onToast={showToast}
+          />
         )}
 
-        {/* Tabs */}
-        {/* Matching button */}
-        <div style={{ marginBottom: 20 }}>
-          <Link href="/match" style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "14px 24px", borderRadius: 12, background: `linear-gradient(135deg, ${C.primary}, ${C.primaryDark})`, color: "#fff", textDecoration: "none", fontSize: 14, fontWeight: 700, boxShadow: `0 6px 20px ${C.primary}30` }}>
-            🔍 Rechercher un emploi
-          </Link>
-        </div>
+        {/* CTA matching */}
+        <Link href="/app/club/matchs" className="mt-5 inline-flex items-center gap-2.5 rounded-xl px-6 py-3.5 text-[14px] font-extrabold text-white" style={{ background: "linear-gradient(135deg,var(--color-v2-blue),#1D4ED8)", boxShadow: "0 8px 24px -8px rgba(46,107,240,.5)" }}>
+          🔍 Rechercher un emploi
+        </Link>
 
-        <div style={{ display: "flex", gap: 8, marginBottom: 24, borderBottom: `1px solid ${C.border}`, paddingBottom: 12 }}>
+        {/* Onglets */}
+        <div className="mt-6 flex gap-1 border-b border-v2-line pb-3">
           {[
             { key: "offers", label: "🎯 Offres pour moi", count: jobs.length },
             { key: "applications", label: "📨 Mes candidatures", count: myApplications.length },
             { key: "profile", label: "👤 Mon profil" },
           ].map((tab) => (
-            <button key={tab.key} onClick={() => setActiveTab(tab.key)} style={{ padding: "10px 18px", borderRadius: 10, border: "none", background: activeTab === tab.key ? `${C.primary}15` : "transparent", color: activeTab === tab.key ? C.primaryLight : C.dim, fontSize: 13, fontWeight: activeTab === tab.key ? 700 : 600, cursor: "pointer", display: "flex", alignItems: "center", gap: 8 }}>
+            <button key={tab.key} onClick={() => setActiveTab(tab.key)}
+              className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-[13px] transition-colors ${activeTab === tab.key ? "bg-v2-cyan/10 font-bold text-v2-cyan" : "font-semibold text-v2-muted"}`}>
               {tab.label}
               {tab.count !== undefined && (
-                <span style={{ padding: "2px 8px", borderRadius: 10, background: activeTab === tab.key ? `${C.primary}25` : "rgba(11,21,38,0.06)", fontSize: 10, color: activeTab === tab.key ? C.primaryLight : C.dim }}>{tab.count}</span>
+                <span className={`rounded-full px-2 py-0.5 text-[10px] ${activeTab === tab.key ? "bg-v2-cyan/20 text-v2-cyan" : "bg-v2-field text-v2-muted-2"}`}>{tab.count}</span>
               )}
             </button>
           ))}
         </div>
 
-        {/* Tab: Offres */}
+        {/* Onglet Offres */}
         {activeTab === "offers" && (
-          <div>
+          <div className="mt-5">
             {jobsLoading ? (
-              <div style={{ textAlign: "center", padding: 60, color: C.dim }}>Chargement des offres...</div>
+              <p className="py-16 text-center text-[13px] text-v2-muted">Chargement des offres…</p>
             ) : sortedJobs.length === 0 ? (
-              <div style={{ textAlign: "center", padding: 60, background: C.bgCard, borderRadius: 16, border: `1px solid ${C.border}` }}>
-                <div style={{ fontSize: 40, marginBottom: 12 }}>📭</div>
-                <p style={{ color: C.dim, fontSize: 14 }}>Aucune offre de reconversion disponible pour le moment.</p>
-                <p style={{ color: C.muted, fontSize: 12, marginTop: 8 }}>Complétez votre profil pour recevoir des suggestions personnalisées.</p>
-              </div>
+              <Card className="py-14 text-center">
+                <div className="mb-3 text-4xl">📭</div>
+                <p className="text-[14px] text-v2-muted">Aucune offre de reconversion disponible pour le moment.</p>
+                <p className="mt-2 text-[12px] text-v2-muted-2">Complétez votre profil pour recevoir des suggestions personnalisées.</p>
+              </Card>
             ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <div className="flex flex-col gap-3">
                 {sortedJobs.map((job) => {
                   const score = matchingScore(job);
-                  const ctColor = CONTRACT_COLORS[job.contract_type?.toLowerCase()] || C.primary;
+                  const ctColor = CONTRACT_COLORS[job.contract_type?.toLowerCase()] || "cyan";
                   return (
-                    <div key={job.id} onClick={() => setSelectedJob(job)} style={{ background: C.bgCard, borderRadius: 16, padding: 20, border: `1px solid ${C.border}`, borderLeft: `3px solid ${score >= 70 ? C.green : score >= 40 ? C.primary : C.border}`, cursor: "pointer", transition: "all .25s" }} onMouseEnter={e => { e.currentTarget.style.background = C.bgHover; e.currentTarget.style.transform = "translateX(4px)"; }} onMouseLeave={e => { e.currentTarget.style.background = C.bgCard; e.currentTarget.style.transform = ""; }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
-                        <div style={{ flex: 1 }}>
-                          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6, flexWrap: "wrap" }}>
-                            <Bdg color={ctColor}>{job.contract_type}</Bdg>
-                            {job.sector && <Bdg color={getSectorColor(job.sector)}>{getSectorLabel(job.sector)}</Bdg>}
-                            {job.handball_compatible && <Bdg color={C.green} filled>Compatible handball</Bdg>}
-                            {job.reconversion_package === "basic" && <Bdg color={C.primaryLight}>🤝 Accompagnement base</Bdg>}
-                            {job.reconversion_package === "complete" && <Bdg color={C.gold}>⭐ Accompagnement complet</Bdg>}
-                            {score >= 70 && <Bdg color={C.green}>🔥 Match {score}%</Bdg>}
-                          </div>
-                          <h3 style={{ margin: "0 0 3px", fontSize: 15, fontWeight: 700, color: C.text }}>{job.title}</h3>
-                          <p style={{ margin: 0, fontSize: 12, color: ctColor, fontWeight: 600 }}>{job.companies?.name || job.company} · {job.city}</p>
-                        </div>
-                        <span style={{ fontSize: 11, color: C.dim }}>{new Date(job.created_at).toLocaleDateString("fr-FR")}</span>
+                    <button key={job.id} onClick={() => setSelectedJob(job)}
+                      className="rounded-2xl border border-v2-line bg-v2-panel p-5 text-left transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_40px_-24px_rgba(11,21,38,.25)]"
+                      style={{ borderLeft: `3px solid ${score >= 70 ? "var(--color-v2-green)" : score >= 40 ? "var(--color-v2-blue)" : "var(--color-v2-line)"}` }}>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge tone="cyan">{job.contract_type}</Badge>
+                        {job.sector && <Badge tone="blue">{getSectorLabel(job.sector)}</Badge>}
+                        {job.handball_compatible && <Badge tone="green">Compatible handball</Badge>}
+                        {job.reconversion_package === "complete" && <Badge tone="gold">⭐ Accompagnement complet</Badge>}
+                        {score >= 70 && <Badge tone="green">🔥 Match {score}%</Badge>}
                       </div>
-                      {job.athlete_profile && <p style={{ fontSize: 12, color: C.gold, margin: "8px 0 0", fontStyle: "italic" }}>💡 {job.athlete_profile}</p>}
-                    </div>
+                      <h3 className="mt-2 text-[15px] font-bold">{job.title}</h3>
+                      <p className="text-[12.5px] text-v2-muted">
+                        {job.companies?.name || job.company} · {job.city}
+                      </p>
+                    </button>
                   );
                 })}
               </div>
@@ -234,332 +223,228 @@ export default function ProDashboard() {
           </div>
         )}
 
-        {/* Tab: Applications */}
+        {/* Onglet Candidatures */}
         {activeTab === "applications" && (
-          <div>
+          <div className="mt-5">
             {appLoading ? (
-              <div style={{ textAlign: "center", padding: 60, color: C.dim }}>Chargement...</div>
+              <p className="py-16 text-center text-[13px] text-v2-muted">Chargement…</p>
             ) : myApplications.length === 0 ? (
-              <div style={{ textAlign: "center", padding: 60, background: C.bgCard, borderRadius: 16, border: `1px solid ${C.border}` }}>
-                <div style={{ fontSize: 40, marginBottom: 12 }}>📭</div>
-                <p style={{ color: C.dim, fontSize: 14 }}>Vous n'avez pas encore postulé à une offre.</p>
-                <button onClick={() => setActiveTab("offers")} style={{ marginTop: 16, padding: "10px 20px", borderRadius: 10, background: `linear-gradient(135deg, ${C.primary}, ${C.primaryDark})`, color: "#fff", border: "none", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Découvrir les offres</button>
-              </div>
+              <Card className="py-14 text-center">
+                <div className="mb-3 text-4xl">📨</div>
+                <p className="text-[14px] text-v2-muted">Vous n'avez pas encore postulé.</p>
+                <p className="mt-2 text-[12px] text-v2-muted-2">Parcourez les offres et candidatez en un clic.</p>
+              </Card>
             ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                {myApplications.map((app) => {
-                  const statusMeta = {
-                    pending: { label: "En attente", color: C.gold, bg: "rgba(251,191,36,0.1)" },
-                    seen: { label: "Vu", color: C.dim, bg: "rgba(255,255,255,0.05)" },
-                    interview: { label: "Entretien", color: C.primary, bg: `${C.primary}15` },
-                    accepted: { label: "Accepté", color: C.green, bg: "rgba(16,185,129,0.1)" },
-                    rejected: { label: "Refusé", color: C.accent, bg: "rgba(220,38,38,0.1)" },
-                  }[app.status] || { label: app.status, color: C.dim, bg: "rgba(255,255,255,0.05)" };
-                  return (
-                    <div key={app.id} style={{ background: C.bgCard, borderRadius: 16, padding: 18, border: `1px solid ${C.border}` }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                        <div>
-                          <h4 style={{ margin: "0 0 4px", fontSize: 14, fontWeight: 700, color: C.text }}>{app.jobs?.title}</h4>
-                          <p style={{ margin: 0, fontSize: 12, color: C.dim }}>{app.jobs?.company} · {app.jobs?.city}</p>
-                        </div>
-                        <span style={{ padding: "4px 10px", borderRadius: 6, background: statusMeta.bg, color: statusMeta.color, fontSize: 10, fontWeight: 700, border: `1px solid ${statusMeta.color}30` }}>{statusMeta.label}</span>
-                      </div>
-                      <p style={{ fontSize: 11, color: C.muted, margin: "8px 0 0" }}>Postulé le {new Date(app.created_at).toLocaleDateString("fr-FR")}</p>
+              <div className="flex flex-col gap-3">
+                {myApplications.map((app) => (
+                  <Card key={app.id} className="flex items-center gap-3">
+                    <div className="min-w-0 flex-1">
+                      <b className="text-[14px]">{app.jobs?.title}</b>
+                      <p className="mt-0.5 text-[12px] text-v2-muted">
+                        {app.jobs?.company} · {app.jobs?.city} · {new Date(app.created_at).toLocaleDateString("fr-FR")}
+                      </p>
                     </div>
-                  );
-                })}
+                    <Badge tone={app.status === "accepted" ? "green" : app.status === "rejected" ? "orange" : "cyan"}>
+                      {app.status === "pending" ? "En attente" : app.status === "seen" ? "Vue" : app.status === "accepted" ? "Acceptée" : "Refusée"}
+                    </Badge>
+                  </Card>
+                ))}
               </div>
             )}
           </div>
         )}
 
-        {/* Tab: Profile */}
-        {activeTab === "profile" && profile && (
-          <div style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 18, padding: 28 }}>
-            <h3 style={{ fontSize: 18, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: 2, color: C.primary, margin: "0 0 20px" }}>👤 MON PROFIL RECONVERSION</h3>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
+        {/* Onglet Profil */}
+        {activeTab === "profile" && (
+          <Card className="mt-5">
+            <Eyebrow>Mon profil reconversion</Eyebrow>
+            <div className="mt-4 grid grid-cols-2 gap-3">
               {[
-                ["Statut", profile.is_pro ? "Handballeur Pro ✅" : "Non renseigné"],
-                ["Ligue", profile.current_league?.toUpperCase() || "—"],
-                ["Fin de contrat", profile.contract_end_date ? new Date(profile.contract_end_date).toLocaleDateString("fr-FR") : "—"],
-                ["Disponibilité", profile.availability_date ? new Date(profile.availability_date).toLocaleDateString("fr-FR") : "—"],
-                ["Secteurs visés", profile.desired_sectors?.length ? profile.desired_sectors.map(getSectorLabel).join(", ") : "—"],
-                ["Compétences", profile.athlete_skills?.length ? profile.athlete_skills.map(getSkillLabel).join(", ") : "—"],
-                ["Salaire visé", profile.salary_expectation || "—"],
-                ["Recherche active", profile.searching_job ? "Oui ✅" : "Non"],
-              ].map(([label, value]) => (
-                <div key={label} style={{ padding: "12px 16px", background: "rgba(255,255,255,0.02)", borderRadius: 12, border: `1px solid ${C.border}` }}>
-                  <div style={{ fontSize: 10, color: C.dim, textTransform: "uppercase", letterSpacing: 1.5, fontWeight: 600, marginBottom: 4 }}>{label}</div>
-                  <div style={{ fontSize: 14, color: C.text, fontWeight: 600 }}>{value}</div>
+                ["Ligue", profile?.current_league?.toUpperCase() || "—"],
+                ["Fin de contrat", profile?.contract_end_date ? new Date(profile.contract_end_date).toLocaleDateString("fr-FR") : "—"],
+                ["Disponibilité", profile?.availability_date ? new Date(profile.availability_date).toLocaleDateString("fr-FR") : "—"],
+                ["Ville", profile?.city || "—"],
+              ].map(([l, v]) => (
+                <div key={l} className="rounded-xl border border-v2-line bg-v2-field px-3 py-2.5">
+                  <p className="text-[10px] font-extrabold uppercase tracking-[0.1em] text-v2-muted-2">{l}</p>
+                  <p className="mt-0.5 text-[13px] font-semibold">{v}</p>
                 </div>
               ))}
             </div>
-            {profile.bio_reconversion && (
-              <div style={{ marginTop: 16, padding: "14px 16px", background: "rgba(255,255,255,0.02)", borderRadius: 12, border: `1px solid ${C.border}` }}>
-                <div style={{ fontSize: 10, color: C.dim, textTransform: "uppercase", letterSpacing: 1.5, fontWeight: 600, marginBottom: 6 }}>Bio reconversion</div>
-                <p style={{ fontSize: 13, color: C.text, lineHeight: 1.6, margin: 0 }}>{profile.bio_reconversion}</p>
+            <div className="mt-3">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.1em] text-v2-muted-2">Secteurs visés</p>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {profile?.desired_sectors?.length
+                  ? profile.desired_sectors.map((s) => <Badge key={s} tone="cyan">{getSectorLabel(s)}</Badge>)
+                  : <span className="text-[12px] text-v2-muted-2">—</span>}
               </div>
-            )}
-            {profile.professional_goals && (
-              <div style={{ marginTop: 12, padding: "14px 16px", background: `${C.primary}08`, borderRadius: 12, border: `1px solid ${C.primary}20` }}>
-                <div style={{ fontSize: 10, color: C.primaryLight, textTransform: "uppercase", letterSpacing: 1.5, fontWeight: 600, marginBottom: 6 }}>Objectifs professionnels</div>
-                <p style={{ fontSize: 13, color: C.text, lineHeight: 1.6, margin: 0 }}>{profile.professional_goals}</p>
+            </div>
+            <div className="mt-3">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.1em] text-v2-muted-2">Compétences</p>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {profile?.athlete_skills?.length
+                  ? profile.athlete_skills.map((s) => <Badge key={s} tone="green">{getSkillLabel(s)}</Badge>)
+                  : <span className="text-[12px] text-v2-muted-2">—</span>}
               </div>
-            )}
-          </div>
+            </div>
+            <button onClick={() => setEditingProfile(true)} className="mt-4 rounded-xl border border-v2-blue/30 bg-v2-blue/[0.08] px-4 py-2.5 text-[12px] font-bold text-v2-blue">
+              ✏️ Modifier mon profil
+            </button>
+          </Card>
         )}
       </main>
 
-      {/* Job Modal */}
       {selectedJob && (
-        <JobApplyModal job={selectedJob} user={user} profile={profile} onClose={() => setSelectedJob(null)} onApplied={() => {
-          setSelectedJob(null);
-          showToast("✅ Candidature envoyée !");
-          // Refresh applications
-          supabase.from("job_applications").select("*, jobs(title,company,city,contract_type,sector)").eq("applicant_id", user.id).order("created_at", { ascending: false }).then(({ data }) => setMyApplications(data || []));
-        }} />
+        <JobApplyModal job={selectedJob} user={user} profile={profile} onClose={() => setSelectedJob(null)}
+          onApplied={() => {
+            setSelectedJob(null);
+            showToast("✅ Candidature envoyée");
+            supabase.from("job_applications").select("*, jobs(title,company,city,contract_type,sector)").eq("applicant_id", user.id).order("created_at", { ascending: false }).then(({ data }) => setMyApplications(data || []));
+          }} />
       )}
 
-      {showFeedback && <BetaFeedback user={user} onClose={() => setShowFeedback(false)} />}
-
       <ChatWidget user={user} />
-
-      <div style={{ textAlign: "center", padding: "32px 0 16px", fontSize: 10, color: "rgba(255,255,255,0.12)" }}>
-        HANDBALLCONNECT — Espace Pro — {new Date().getFullYear()}
-      </div>
     </div>
   );
 }
 
-/* ═══════ PROFILE EDITOR ═══════ */
+/* ── Éditeur de profil reconversion ─────────────────────── */
 function ProProfileEditor({ user, profile, onSave, onToast }) {
   const [form, setForm] = useState({
-    is_pro: profile?.is_pro || false,
     current_league: profile?.current_league || "",
     contract_end_date: profile?.contract_end_date ? new Date(profile.contract_end_date).toISOString().split("T")[0] : "",
     desired_sectors: profile?.desired_sectors || [],
     athlete_skills: profile?.athlete_skills || [],
     availability_date: profile?.availability_date ? new Date(profile.availability_date).toISOString().split("T")[0] : "",
-    salary_expectation: profile?.salary_expectation || "",
-    bio_reconversion: profile?.bio_reconversion || "",
-    professional_goals: profile?.professional_goals || "",
-    searching_job: profile?.searching_job || false,
-    linkedin_url: profile?.linkedin_url || "",
+    city: profile?.city || "",
   });
   const [saving, setSaving] = useState(false);
 
-  const upd = (k, v) => setForm(p => ({ ...p, [k]: v }));
-  const toggleArray = (k, v) => setForm(p => ({
-    ...p,
-    [k]: p[k]?.includes(v) ? p[k].filter(x => x !== v) : [...(p[k] || []), v],
-  }));
+  const toggle = (field, id) =>
+    setForm((p) => ({ ...p, [field]: p[field].includes(id) ? p[field].filter((x) => x !== id) : [...p[field], id] }));
 
   const save = async () => {
     setSaving(true);
-    const fields = {
-      is_pro: form.is_pro,
+    const updates = {
       current_league: form.current_league || null,
       contract_end_date: form.contract_end_date || null,
-      desired_sectors: form.desired_sectors.length ? form.desired_sectors : null,
-      athlete_skills: form.athlete_skills.length ? form.athlete_skills : null,
+      desired_sectors: form.desired_sectors,
+      athlete_skills: form.athlete_skills,
       availability_date: form.availability_date || null,
-      salary_expectation: form.salary_expectation || null,
-      bio_reconversion: form.bio_reconversion || null,
-      professional_goals: form.professional_goals || null,
-      searching_job: form.searching_job,
-      linkedin_url: form.linkedin_url || null,
+      city: form.city || null,
     };
-    const { error } = await supabase.from("profiles").update(fields).eq("id", user.id);
+    const { error } = await supabase.from("profiles").update(updates).eq("id", user.id);
     setSaving(false);
     if (error) { onToast("❌ " + error.message); return; }
-    onSave({ ...profile, ...fields });
+    onSave({ ...profile, ...updates });
   };
 
-  const inpS = { width: "100%", padding: "12px 16px", background: "rgba(11,21,38,0.05)", border: `1px solid ${C.border}`, borderRadius: 12, color: C.text, fontSize: 14, fontFamily: "inherit", outline: "none", boxSizing: "border-box" };
-  const lblS = { fontSize: 10, color: C.dim, textTransform: "uppercase", letterSpacing: 1.5, fontWeight: 600, marginBottom: 6, display: "block" };
-
   return (
-    <div style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 18, padding: 28, marginBottom: 24 }}>
-      <h3 style={{ fontSize: 18, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: 2, color: C.primary, margin: "0 0 20px" }}>✏️ MON PROFIL RECONVERSION</h3>
-
-      {/* Statut pro toggle */}
-      <div onClick={() => upd("is_pro", !form.is_pro)} style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 18px", background: form.is_pro ? `${C.green}08` : "rgba(255,255,255,0.02)", border: `1px solid ${form.is_pro ? `${C.green}30` : C.border}`, borderRadius: 12, cursor: "pointer", marginBottom: 20 }}>
-        <div style={{ width: 40, height: 22, borderRadius: 11, background: form.is_pro ? C.green : "rgba(255,255,255,0.1)", position: "relative" }}>
-          <div style={{ width: 18, height: 18, borderRadius: "50%", background: "#fff", position: "absolute", top: 2, left: form.is_pro ? 20 : 2, transition: "left .25s" }} />
+    <Card className="mt-4">
+      <Eyebrow>Mon profil reconversion</Eyebrow>
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <div>
+          <label className={labelCls}>Ligue actuelle</label>
+          <select value={form.current_league} onChange={(e) => setForm((p) => ({ ...p, current_league: e.target.value }))} className={`${inputCls} cursor-pointer`}>
+            <option value="">—</option>
+            {LEVELS.map((l) => <option key={l} value={l}>{l.toUpperCase()}</option>)}
+          </select>
         </div>
         <div>
-          <div style={{ fontSize: 13, color: C.text, fontWeight: 600 }}>Je suis handballeur professionnel</div>
-          <div style={{ fontSize: 11, color: C.muted }}>{form.is_pro ? "Profil visible pour les entreprises" : "Profil non identifié comme pro"}</div>
-        </div>
-      </div>
-
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 20 }}>
-        <div><label style={lblS}>Ligue actuelle</label><select value={form.current_league} onChange={e => upd("current_league", e.target.value)} style={{ ...inpS, cursor: "pointer" }}><option value="">—</option><option value="lnh">LNH</option><option value="proligue">Proligue</option><option value="starligue">Starligue</option><option value="d1f">D1 Féminine</option><option value="d2f">D2 Féminine</option><option value="d2m">D2 Masculine</option></select></div>
-        <div><label style={lblS}>Fin de contrat</label><input type="date" value={form.contract_end_date} onChange={e => upd("contract_end_date", e.target.value)} style={inpS} /></div>
-      </div>
-
-      <div style={{ marginBottom: 20 }}>
-        <label style={lblS}>Secteurs d'activité visés</label>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-          {SECTORS.filter(s => s.id !== "autre").map(s => {
-            const on = form.desired_sectors?.includes(s.id);
-            return (
-              <button key={s.id} type="button" onClick={() => toggleArray("desired_sectors", s.id)} style={{ padding: "8px 14px", borderRadius: 10, border: `1px solid ${on ? `${s.color}60` : C.border}`, background: on ? `${s.color}18` : "rgba(255,255,255,0.02)", color: on ? "#fff" : C.muted, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
-                {s.icon} {s.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div style={{ marginBottom: 20 }}>
-        <label style={lblS}>Compétences transférables</label>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-          {ATHLETE_SKILLS.map(s => {
-            const on = form.athlete_skills?.includes(s.id);
-            return (
-              <button key={s.id} type="button" onClick={() => toggleArray("athlete_skills", s.id)} style={{ padding: "8px 14px", borderRadius: 10, border: `1px solid ${on ? `${C.primary}60` : C.border}`, background: on ? `${C.primary}18` : "rgba(255,255,255,0.02)", color: on ? "#fff" : C.muted, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
-                {s.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 20 }}>
-        <div><label style={lblS}>Date de disponibilité</label><input type="date" value={form.availability_date} onChange={e => upd("availability_date", e.target.value)} style={inpS} /></div>
-        <div><label style={lblS}>Salaire visé</label><input value={form.salary_expectation} onChange={e => upd("salary_expectation", e.target.value)} placeholder="Ex: 2000-2500€ net/mois" style={inpS} /></div>
-      </div>
-
-      <div style={{ marginBottom: 20 }}>
-        <label style={lblS}>LinkedIn (optionnel)</label>
-        <input type="url" value={form.linkedin_url} onChange={e => upd("linkedin_url", e.target.value)} placeholder="https://linkedin.com/in/..." style={inpS} />
-      </div>
-
-      <div style={{ marginBottom: 20 }}>
-        <label style={lblS}>Bio reconversion</label>
-        <textarea value={form.bio_reconversion} onChange={e => upd("bio_reconversion", e.target.value)} placeholder="Parlez de votre parcours sportif et de ce que vous apportez en entreprise..." rows={3} style={{ ...inpS, resize: "vertical", lineHeight: 1.6 }} />
-      </div>
-
-      <div style={{ marginBottom: 24 }}>
-        <label style={lblS}>Objectifs professionnels</label>
-        <textarea value={form.professional_goals} onChange={e => upd("professional_goals", e.target.value)} placeholder="Décrivez votre projet professionnel après le handball..." rows={3} style={{ ...inpS, resize: "vertical", lineHeight: 1.6 }} />
-      </div>
-
-      <div onClick={() => upd("searching_job", !form.searching_job)} style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 18px", background: form.searching_job ? `${C.green}08` : "rgba(255,255,255,0.02)", border: `1px solid ${form.searching_job ? `${C.green}30` : C.border}`, borderRadius: 12, cursor: "pointer", marginBottom: 20 }}>
-        <div style={{ width: 40, height: 22, borderRadius: 11, background: form.searching_job ? C.green : "rgba(255,255,255,0.1)", position: "relative" }}>
-          <div style={{ width: 18, height: 18, borderRadius: "50%", background: "#fff", position: "absolute", top: 2, left: form.searching_job ? 20 : 2, transition: "left .25s" }} />
+          <label className={labelCls}>Ville</label>
+          <input value={form.city} onChange={(e) => setForm((p) => ({ ...p, city: e.target.value }))} className={inputCls} />
         </div>
         <div>
-          <div style={{ fontSize: 13, color: C.text, fontWeight: 600 }}>Je recherche activement un emploi</div>
-          <div style={{ fontSize: 11, color: C.muted }}>{form.searching_job ? "Visible dans les recherches entreprise" : "Non visible"}</div>
+          <label className={labelCls}>Fin de contrat</label>
+          <input type="date" value={form.contract_end_date} onChange={(e) => setForm((p) => ({ ...p, contract_end_date: e.target.value }))} className={inputCls} />
+        </div>
+        <div>
+          <label className={labelCls}>Disponibilité</label>
+          <input type="date" value={form.availability_date} onChange={(e) => setForm((p) => ({ ...p, availability_date: e.target.value }))} className={inputCls} />
         </div>
       </div>
 
-      <div style={{ display: "flex", gap: 12, justifyContent: "flex-end" }}>
-        <button onClick={save} disabled={saving} style={{ padding: "12px 32px", border: "none", borderRadius: 12, background: saving ? "rgba(11,21,38,0.06)" : `linear-gradient(135deg, ${C.primary}, ${C.primaryDark})`, color: saving ? C.dim : "#fff", fontSize: 13, fontWeight: 700, cursor: saving ? "wait" : "pointer", boxShadow: saving ? "none" : `0 6px 20px ${C.primary}30` }}>
-          {saving ? "Enregistrement..." : "💾 Enregistrer"}
-        </button>
+      <p className={`${labelCls} mt-4`}>Secteurs visés</p>
+      <div className="flex flex-wrap gap-1.5">
+        {SECTORS.filter((s) => s.id !== "autre").map((s) => (
+          <button key={s.id} type="button" onClick={() => toggle("desired_sectors", s.id)}
+            className={`rounded-full border px-3 py-1.5 text-[11.5px] font-semibold transition-colors ${form.desired_sectors.includes(s.id) ? "border-v2-cyan bg-v2-cyan text-white" : "border-v2-line bg-v2-field text-v2-muted"}`}>
+            {s.label}
+          </button>
+        ))}
       </div>
-    </div>
+
+      <p className={`${labelCls} mt-4`}>Compétences</p>
+      <div className="flex flex-wrap gap-1.5">
+        {ATHLETE_SKILLS.map((s) => (
+          <button key={s.id} type="button" onClick={() => toggle("athlete_skills", s.id)}
+            className={`rounded-full border px-3 py-1.5 text-[11.5px] font-semibold transition-colors ${form.athlete_skills.includes(s.id) ? "border-v2-green bg-v2-green text-white" : "border-v2-line bg-v2-field text-v2-muted"}`}>
+            {s.label}
+          </button>
+        ))}
+      </div>
+
+      <button onClick={save} disabled={saving}
+        className="mt-5 w-full rounded-xl py-3 text-[14px] font-extrabold text-white disabled:opacity-40"
+        style={{ background: "linear-gradient(135deg,var(--color-v2-cyan),#0891B2)" }}>
+        {saving ? "Enregistrement…" : "Enregistrer mon profil"}
+      </button>
+    </Card>
   );
 }
 
-/* ═══════ JOB APPLY MODAL ═══════ */
+/* ── Modale de candidature ──────────────────────────────── */
 function JobApplyModal({ job, user, profile, onClose, onApplied }) {
   const [message, setMessage] = useState("");
-  const [useProfileCv, setUseProfileCv] = useState(true);
-  const [customCv, setCustomCv] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [err, setErr] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
 
   const submit = async () => {
-    setErr(""); setSubmitting(true);
-    let cv_url = null, cv_filename = null;
-    if (useProfileCv && profile?.cv_url) { cv_url = profile.cv_url; cv_filename = profile.cv_filename || "cv.pdf"; }
-    else if (customCv) {
-      if (customCv.type !== "application/pdf") { setErr("PDF uniquement"); setSubmitting(false); return; }
-      if (customCv.size > 5 * 1024 * 1024) { setErr("Max 5 Mo"); setSubmitting(false); return; }
-      const path = `${user.id}/job-${job.id}-${Date.now()}.pdf`;
-      const { error: upErr } = await supabase.storage.from("cvs").upload(path, customCv, { contentType: "application/pdf", upsert: false });
-      if (upErr) { setErr("Upload : " + upErr.message); setSubmitting(false); return; }
-      const { data: pub } = supabase.storage.from("cvs").getPublicUrl(path);
-      cv_url = pub?.publicUrl; cv_filename = customCv.name;
-    }
+    setSending(true);
+    setError("");
     const { error: dbErr } = await supabase.from("job_applications").insert({
-      job_id: job.id, applicant_id: user.id,
-      message: message.trim() || null, cv_url, cv_filename,
+      job_id: job.id,
+      applicant_id: user.id,
+      message: message.trim() || null,
+      status: "pending",
     });
-    if (dbErr) { setErr(dbErr.message); setSubmitting(false); return; }
-    setSubmitting(false);
+    setSending(false);
+    if (dbErr) { setError(dbErr.message); return; }
     onApplied();
   };
 
-  const ctColor = CONTRACT_COLORS[job.contract_type?.toLowerCase()] || C.primary;
-
   return (
-    <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.8)", backdropFilter: "blur(12px)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-      <div onClick={e => e.stopPropagation()} style={{ background: `linear-gradient(180deg,${C.surface},${C.bg})`, borderRadius: 24, maxWidth: 520, width: "100%", maxHeight: "90vh", overflowY: "auto", border: `1px solid ${C.border}` }}>
-        <div style={{ padding: "24px 28px", background: `${ctColor}10`, borderBottom: `1px solid ${ctColor}20`, position: "relative" }}>
-          <button onClick={onClose} style={{ position: "absolute", top: 16, right: 16, background: "rgba(11,21,38,0.06)", border: "none", color: C.dim, width: 32, height: 32, borderRadius: "50%", cursor: "pointer", fontSize: 16 }}>✕</button>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
-            <Bdg color={ctColor}>{job.contract_type}</Bdg>
-            {job.sector && <Bdg color={getSectorColor(job.sector)}>{getSectorLabel(job.sector)}</Bdg>}
-            {job.handball_compatible && <Bdg color={C.green} filled>Compatible handball</Bdg>}
-            {job.reconversion_package === "basic" && <Bdg color={C.primaryLight}>🤝 Accompagnement base</Bdg>}
-            {job.reconversion_package === "complete" && <Bdg color={C.gold}>⭐ Accompagnement complet</Bdg>}
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 p-5 backdrop-blur-sm" onClick={onClose}>
+      <div className="w-full max-w-md rounded-3xl border border-v2-line bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h3 className="text-[17px] font-extrabold">{job.title}</h3>
+            <p className="mt-0.5 text-[12.5px] text-v2-muted">{job.companies?.name || job.company} · {job.city}</p>
           </div>
-          <h2 style={{ margin: "0 0 4px", fontSize: 20, fontWeight: 700, color: C.text }}>{job.title}</h2>
-          <p style={{ margin: 0, fontSize: 13, color: ctColor, fontWeight: 600 }}>{job.companies?.name || job.company} · {job.city}</p>
+          <button onClick={onClose} className="text-v2-muted-2 hover:text-v2-text">✕</button>
         </div>
-        <div style={{ padding: 28 }}>
-          <p style={{ fontSize: 14, color: C.muted, lineHeight: 1.7, margin: "0 0 16px" }}>{job.description}</p>
-          {job.salary_range && <div style={{ background: `${ctColor}08`, borderRadius: 12, padding: 14, border: `1px solid ${ctColor}15`, marginBottom: 16, textAlign: "center" }}><span style={{ fontSize: 11, color: C.dim, textTransform: "uppercase", letterSpacing: 1.5 }}>Rémunération</span><div style={{ fontSize: 20, color: ctColor, fontWeight: 800, fontFamily: "'Bebas Neue',sans-serif", marginTop: 4 }}>{job.salary_range}</div></div>}
-          {job.athlete_profile && <div style={{ padding: "12px 16px", background: `${C.gold}08`, borderRadius: 10, border: `1px solid ${C.gold}20`, marginBottom: 16 }}><div style={{ fontSize: 10, color: C.gold, textTransform: "uppercase", letterSpacing: 1.5, fontWeight: 600, marginBottom: 4 }}>Profil recherché</div><p style={{ fontSize: 13, color: C.text, margin: 0 }}>{job.athlete_profile}</p></div>}
 
-          {job.reconversion_package !== "none" && (
-            <div style={{ padding: "14px 16px", borderRadius: 10, marginBottom: 16, border: `1px solid ${job.reconversion_package === "complete" ? `${C.gold}30` : `${C.primary}30`}`, background: job.reconversion_package === "complete" ? `${C.gold}08` : `${C.primary}08` }}>
-              <div style={{ fontSize: 10, color: job.reconversion_package === "complete" ? C.gold : C.primaryLight, textTransform: "uppercase", letterSpacing: 1.5, fontWeight: 600, marginBottom: 6 }}>Accompagnement reconversion inclus</div>
-              {job.reconversion_package === "basic" && (
-                <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12, color: C.text, lineHeight: 1.8 }}>
-                  <li>Bilan de compétences transférables</li>
-                  <li>2 séances de coaching individuel</li>
-                  <li>Valorisation du profil athlète</li>
-                </ul>
-              )}
-              {job.reconversion_package === "complete" && (
-                <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12, color: C.text, lineHeight: 1.8 }}>
-                  <li>Bilan de compétences transférables</li>
-                  <li>6 mois d'accompagnement coaching</li>
-                  <li>Formation soft skills (leadership, communication)</li>
-                  <li>Suivi personnalisé post-recrutement</li>
-                </ul>
-              )}
-            </div>
-          )}
-
-          <h4 style={{ fontSize: 11, color: C.dim, textTransform: "uppercase", letterSpacing: 1.5, fontWeight: 600, marginBottom: 10 }}>Votre candidature</h4>
-          <textarea value={message} onChange={e => setMessage(e.target.value)} placeholder="Présentez-vous et expliquez pourquoi vous correspondez au poste..." rows={4} style={{ width: "100%", padding: "12px 14px", background: "rgba(11,21,38,0.05)", border: `1px solid ${C.border}`, borderRadius: 10, color: C.text, fontSize: 13, outline: "none", resize: "vertical", fontFamily: "inherit", lineHeight: 1.6, boxSizing: "border-box", marginBottom: 14 }} />
-
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ fontSize: 10, color: C.dim, textTransform: "uppercase", letterSpacing: 1.5, fontWeight: 600, marginBottom: 6, display: "block" }}>CV</label>
-            {profile?.cv_url && (
-              <label style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", background: useProfileCv ? `${C.primary}10` : "rgba(255,255,255,0.02)", border: `1px solid ${useProfileCv ? C.primary + "40" : C.border}`, borderRadius: 10, cursor: "pointer", marginBottom: 8 }}>
-                <input type="radio" checked={useProfileCv} onChange={() => { setUseProfileCv(true); setCustomCv(null); }} style={{ accentColor: C.primary }} />
-                <div><div style={{ fontSize: 12, color: C.text, fontWeight: 600 }}>Mon CV enregistré</div><div style={{ fontSize: 10, color: C.dim }}>{profile.cv_filename || "cv.pdf"}</div></div>
-              </label>
-            )}
-            <label style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", background: !useProfileCv ? `${C.primary}10` : "rgba(255,255,255,0.02)", border: `1px solid ${!useProfileCv ? C.primary + "40" : C.border}`, borderRadius: 10, cursor: "pointer" }}>
-              {profile?.cv_url && <input type="radio" checked={!useProfileCv} onChange={() => setUseProfileCv(false)} style={{ accentColor: C.primary }} />}
-              <div style={{ flex: 1 }}><div style={{ fontSize: 12, color: C.text, fontWeight: 600 }}>{profile?.cv_url ? "Utiliser un autre CV (PDF)" : "Joindre un CV (PDF, max 5 Mo)"}</div>{!useProfileCv && customCv && <div style={{ fontSize: 10, color: C.green }}>✓ {customCv.name}</div>}</div>
-              {!useProfileCv && <span style={{ padding: "6px 12px", background: `${C.primary}20`, color: C.primaryLight, borderRadius: 6, fontSize: 11, fontWeight: 600 }}>Choisir</span>}
-              <input type="file" accept="application/pdf" onChange={e => { const f = e.target.files?.[0]; if (f) { setCustomCv(f); setUseProfileCv(false); } }} style={{ display: "none" }} />
-            </label>
-          </div>
-
-          {err && <div style={{ padding: "10px 14px", background: `${C.accent}10`, border: `1px solid ${C.accent}30`, borderRadius: 10, color: C.accent, fontSize: 12, marginBottom: 14 }}>{err}</div>}
-          <button onClick={submit} disabled={submitting} style={{ width: "100%", padding: "14px 0", border: "none", borderRadius: 12, background: submitting ? "rgba(11,21,38,0.10)" : `linear-gradient(135deg,${C.primary},${C.primaryDark})`, color: "#fff", fontSize: 13, fontWeight: 700, cursor: submitting ? "wait" : "pointer" }}>{submitting ? "Envoi..." : "Envoyer ma candidature"}</button>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          <Badge tone="cyan">{job.contract_type}</Badge>
+          {job.sector && <Badge tone="blue">{getSectorLabel(job.sector)}</Badge>}
+          {job.handball_compatible && <Badge tone="green">Compatible handball</Badge>}
         </div>
+
+        {job.description && (
+          <p className="mt-4 max-h-40 overflow-y-auto text-[13px] leading-relaxed text-v2-muted">{job.description}</p>
+        )}
+
+        <label className={`${labelCls} mt-4`}>Votre message (optionnel)</label>
+        <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={4}
+          placeholder="Présentez-vous en quelques lignes…" className={`${inputCls} resize-none`} />
+
+        {error && <p className="mt-2 text-[12px] text-red-500">{error}</p>}
+
+        <button onClick={submit} disabled={sending}
+          className="mt-4 w-full rounded-xl py-3 text-[14px] font-extrabold text-white disabled:opacity-40"
+          style={{ background: "linear-gradient(135deg,var(--color-v2-cyan),#0891B2)" }}>
+          {sending ? "Envoi…" : "Envoyer ma candidature"}
+        </button>
       </div>
     </div>
   );

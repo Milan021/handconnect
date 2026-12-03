@@ -20,7 +20,7 @@ export default function AuthGuard({ children }) {
     return (
       <div style={{
         minHeight: "100vh",
-        background: "#0A0E1A",
+        background: "#F3F5F9",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -39,7 +39,7 @@ export default function AuthGuard({ children }) {
             animation: "pulse 1.5s ease-in-out infinite",
           }}>🤾</div>
           <div style={{
-            color: "rgba(255,255,255,0.3)",
+            color: "rgba(11,21,38,0.40)",
             fontSize: 13,
             fontFamily: "'DM Sans', sans-serif",
           }}>Chargement...</div>

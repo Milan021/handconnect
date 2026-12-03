@@ -4,8 +4,8 @@ import Link from "next/link";
 const FONT_LINK = "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap";
 
 const C = {
-  bg:"#0A0E1A",text:"#F1F5F9",muted:"rgba(255,255,255,0.5)",dim:"rgba(255,255,255,0.3)",
-  border:"rgba(255,255,255,0.08)",primary:"#1D4ED8",
+  bg:"#F3F5F9",text:"#0B1526",muted:"rgba(11,21,38,0.55)",dim:"rgba(11,21,38,0.40)",
+  border:"rgba(11,21,38,0.10)",primary:"#1D4ED8",
 };
 
 export default function CGUPage() {

@@ -19,12 +19,12 @@ export default function SoutenirPage() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0A0E1A", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'DM Sans', sans-serif", position: "relative", overflow: "hidden", padding: 20 }}>
+    <div style={{ minHeight: "100vh", background: "#F3F5F9", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'DM Sans', sans-serif", position: "relative", overflow: "hidden", padding: 20 }}>
       <link href={FONT_LINK} rel="stylesheet" />
       <div style={{ position: "absolute", width: 600, height: 600, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,107,53,0.06) 0%, transparent 70%)", top: -200, right: -150, pointerEvents: "none" }} />
       <div style={{ position: "absolute", width: 400, height: 400, borderRadius: "50%", background: "radial-gradient(circle, rgba(29,78,216,0.04) 0%, transparent 70%)", bottom: -100, left: -100, pointerEvents: "none" }} />
 
-      <div style={{ width: 480, padding: "40px 36px", background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 24, backdropFilter: "blur(20px)", position: "relative", zIndex: 1 }}>
+      <div style={{ width: 480, padding: "40px 36px", background: "rgba(11,21,38,0.04)", border: "1px solid rgba(11,21,38,0.10)", borderRadius: 24, backdropFilter: "blur(20px)", position: "relative", zIndex: 1 }}>
         <div style={{ textAlign: "center", marginBottom: 32 }}>
           <img src="/logo.png" alt="HandballConnect" style={{ width: 80, height: 80, borderRadius: 16, objectFit: "cover", marginBottom: 16, display: "block", marginLeft: "auto", marginRight: "auto" }}/>
           <h1 style={{ fontSize: 28, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: 4, color: "#fff", margin: "0 0 8px" }}>SOUTENIR <span style={{ color: "#FF6B35" }}>LE PROJET</span></h1>
@@ -34,19 +34,19 @@ export default function SoutenirPage() {
         </div>
 
         <div style={{ marginBottom: 20 }}>
-          <label style={{ fontSize: 10, color: "rgba(255,255,255,0.3)", fontWeight: 600, letterSpacing: 1.5, textTransform: "uppercase", display: "block", marginBottom: 10 }}>Choisir un montant</label>
+          <label style={{ fontSize: 10, color: "rgba(11,21,38,0.40)", fontWeight: 600, letterSpacing: 1.5, textTransform: "uppercase", display: "block", marginBottom: 10 }}>Choisir un montant</label>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10 }}>
             {AMOUNTS.map((a) => (
               <button key={a} onClick={() => { setSelected(a); setIsCustom(false); setCustom(""); }}
                 style={{
                   padding: "16px 0", borderRadius: 14, cursor: "pointer", transition: "all 0.2s",
-                  border: `1px solid ${!isCustom && selected === a ? "rgba(255,107,53,0.5)" : "rgba(255,255,255,0.08)"}`,
+                  border: `1px solid ${!isCustom && selected === a ? "rgba(255,107,53,0.5)" : "rgba(11,21,38,0.10)"}`,
                   background: !isCustom && selected === a ? "rgba(255,107,53,0.1)" : "rgba(255,255,255,0.02)",
                   color: !isCustom && selected === a ? "#FF6B35" : "rgba(255,255,255,0.6)",
                   fontSize: 20, fontWeight: 800, fontFamily: "'Bebas Neue', sans-serif",
                 }}
                 onMouseEnter={(e) => { if (isCustom || selected !== a) e.currentTarget.style.borderColor = "rgba(255,255,255,0.2)"; }}
-                onMouseLeave={(e) => { if (isCustom || selected !== a) e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)"; }}
+                onMouseLeave={(e) => { if (isCustom || selected !== a) e.currentTarget.style.borderColor = "rgba(11,21,38,0.10)"; }}
               >
                 {a}€
               </button>
@@ -55,7 +55,7 @@ export default function SoutenirPage() {
         </div>
 
         <div style={{ marginBottom: 24 }}>
-          <label style={{ fontSize: 10, color: "rgba(255,255,255,0.3)", fontWeight: 600, letterSpacing: 1.5, textTransform: "uppercase", display: "block", marginBottom: 8 }}>Ou montant libre</label>
+          <label style={{ fontSize: 10, color: "rgba(11,21,38,0.40)", fontWeight: 600, letterSpacing: 1.5, textTransform: "uppercase", display: "block", marginBottom: 8 }}>Ou montant libre</label>
           <div style={{ position: "relative" }}>
             <input
               type="number"
@@ -67,12 +67,12 @@ export default function SoutenirPage() {
               style={{
                 width: "100%", padding: "14px 40px 14px 16px", borderRadius: 14,
                 border: `1px solid ${isCustom && custom ? "rgba(255,107,53,0.5)" : "rgba(255,255,255,0.1)"}`,
-                background: isCustom && custom ? "rgba(255,107,53,0.06)" : "rgba(255,255,255,0.04)",
+                background: isCustom && custom ? "rgba(255,107,53,0.06)" : "rgba(11,21,38,0.05)",
                 color: "#fff", fontSize: 16, outline: "none",
                 fontFamily: "'DM Sans', sans-serif", boxSizing: "border-box",
               }}
             />
-            <span style={{ position: "absolute", right: 16, top: "50%", transform: "translateY(-50%)", color: "rgba(255,255,255,0.3)", fontSize: 16, fontWeight: 700 }}>€</span>
+            <span style={{ position: "absolute", right: 16, top: "50%", transform: "translateY(-50%)", color: "rgba(11,21,38,0.40)", fontSize: 16, fontWeight: 700 }}>€</span>
           </div>
         </div>
 
@@ -88,7 +88,7 @@ export default function SoutenirPage() {
           disabled={amount < 1}
           style={{
             width: "100%", padding: "16px 0", borderRadius: 14, border: "none",
-            background: amount < 1 ? "rgba(255,255,255,0.06)" : "linear-gradient(135deg, #FF6B35, #C13C00)",
+            background: amount < 1 ? "rgba(11,21,38,0.06)" : "linear-gradient(135deg, #FF6B35, #C13C00)",
             color: amount < 1 ? "rgba(255,255,255,0.2)" : "#fff",
             fontSize: 15, fontWeight: 700, cursor: amount < 1 ? "not-allowed" : "pointer",
             fontFamily: "'DM Sans', sans-serif", letterSpacing: 1,
@@ -99,14 +99,14 @@ export default function SoutenirPage() {
           {amount > 0 ? `Contribuer ${amount}€` : "Choisissez un montant"}
         </button>
 
-        <div style={{ marginTop: 20, padding: "14px 16px", background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 12 }}>
-          <p style={{ fontSize: 11, color: "rgba(255,255,255,0.3)", lineHeight: 1.7, margin: 0, textAlign: "center" }}>
+        <div style={{ marginTop: 20, padding: "14px 16px", background: "rgba(255,255,255,0.02)", border: "1px solid rgba(11,21,38,0.06)", borderRadius: 12 }}>
+          <p style={{ fontSize: 11, color: "rgba(11,21,38,0.40)", lineHeight: 1.7, margin: 0, textAlign: "center" }}>
             Paiement securise par Stripe. Contribution unique, sans abonnement. HandballConnect est edite par Joker Team SAS. Votre soutien finance directement le developpement de la plateforme.
           </p>
         </div>
 
         <div style={{ textAlign: "center", marginTop: 20 }}>
-          <Link href="/dashboard" style={{ fontSize: 13, color: "rgba(255,255,255,0.3)", textDecoration: "none" }}>← Retour au dashboard</Link>
+          <Link href="/dashboard" style={{ fontSize: 13, color: "rgba(11,21,38,0.40)", textDecoration: "none" }}>← Retour au dashboard</Link>
         </div>
 
         <p style={{ textAlign: "center", fontSize: 10, color: "rgba(255,255,255,0.1)", marginTop: 16, marginBottom: 0 }}>HandballConnect — Joker Team SAS © {new Date().getFullYear()}</p>

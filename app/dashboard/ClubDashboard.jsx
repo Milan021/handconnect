@@ -9,11 +9,11 @@ const C = {
   primaryLight: "#3B82F6",
   primaryDark: "#1E3A8A",
   accent: "#DC2626",
-  bg: "#0A0E1A",
-  text: "#F1F5F9",
-  muted: "rgba(255,255,255,0.5)",
-  dim: "rgba(255,255,255,0.3)",
-  border: "rgba(255,255,255,0.06)",
+  bg: "#F3F5F9",
+  text: "#0B1526",
+  muted: "rgba(11,21,38,0.55)",
+  dim: "rgba(11,21,38,0.40)",
+  border: "rgba(11,21,38,0.06)",
   green: "#10B981",
   gold: "#FBBF24",
 };
@@ -51,7 +51,7 @@ const PLAN_META = {
 const inpStyle = {
   width: "100%",
   padding: "12px 16px",
-  background: "rgba(255,255,255,0.04)",
+  background: "rgba(11,21,38,0.05)",
   border: `1px solid ${C.border}`,
   borderRadius: 12,
   color: C.text,
@@ -623,7 +623,7 @@ export default function ClubDashboard({ user, profile }) {
           {/* Completion bar */}
           <div
             style={{
-              background: "rgba(255,255,255,0.03)",
+              background: "rgba(11,21,38,0.04)",
               border: `1px solid ${C.border}`,
               borderRadius: 14,
               padding: "16px 20px",
@@ -651,7 +651,7 @@ export default function ClubDashboard({ user, profile }) {
               <div
                 style={{
                   height: 6,
-                  background: "rgba(255,255,255,0.06)",
+                  background: "rgba(11,21,38,0.06)",
                   borderRadius: 3,
                   overflow: "hidden",
                 }}
@@ -703,7 +703,7 @@ export default function ClubDashboard({ user, profile }) {
             <div
               onClick={() => setEditing(true)}
               style={{
-                background: "rgba(255,255,255,0.03)",
+                background: "rgba(11,21,38,0.04)",
                 border: `1px solid ${C.border}`,
                 borderRadius: 16,
                 padding: "20px 22px",
@@ -750,7 +750,7 @@ export default function ClubDashboard({ user, profile }) {
             <Link
               href="/publier-annonce"
               style={{
-                background: "rgba(255,255,255,0.03)",
+                background: "rgba(11,21,38,0.04)",
                 border: `1px solid ${C.border}`,
                 borderRadius: 16,
                 padding: "20px 22px",
@@ -799,7 +799,7 @@ export default function ClubDashboard({ user, profile }) {
             <Link
               href="/"
               style={{
-                background: "rgba(255,255,255,0.03)",
+                background: "rgba(11,21,38,0.04)",
                 border: `1px solid ${C.border}`,
                 borderRadius: 16,
                 padding: "20px 22px",
@@ -850,7 +850,7 @@ export default function ClubDashboard({ user, profile }) {
           {/* Profile section */}
           <div
             style={{
-              background: "rgba(255,255,255,0.03)",
+              background: "rgba(11,21,38,0.04)",
               border: `1px solid ${C.border}`,
               borderRadius: 18,
               padding: 28,
@@ -1448,7 +1448,7 @@ export default function ClubDashboard({ user, profile }) {
           {tab === "annonces" && (<>
 
           {/* ═══════ MES ANNONCES & CANDIDATURES ═══════ */}
-          <div style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${C.border}`, borderRadius: 18, padding: 28, marginBottom: 24 }}>
+          <div style={{ background: "rgba(11,21,38,0.04)", border: `1px solid ${C.border}`, borderRadius: 18, padding: 28, marginBottom: 24 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20, flexWrap: "wrap", gap: 10 }}>
               <h3 style={{ fontSize: 18, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: 2, color: C.primary, margin: 0 }}>📨 MES ANNONCES & CANDIDATURES</h3>
               <Link href="/publier-annonce" style={{ padding: "8px 16px", border: `1px solid ${C.primary}30`, borderRadius: 10, background: `${C.primary}10`, color: C.primaryLight, fontSize: 11, fontWeight: 600, textDecoration: "none" }}>+ Nouvelle annonce</Link>
@@ -1483,7 +1483,7 @@ export default function ClubDashboard({ user, profile }) {
                             applications: x.applications.map(app => app.status === "pending" ? { ...app, status: "seen" } : app),
                           })));
                         }
-                      }} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "14px 18px", cursor: "pointer", transition: "background .2s" }} onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.03)"} onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
+                      }} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "14px 18px", cursor: "pointer", transition: "background .2s" }} onMouseEnter={e => e.currentTarget.style.background = "rgba(11,21,38,0.04)"} onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4, flexWrap: "wrap" }}>
                             <span style={{ fontSize: 10, padding: "2px 8px", borderRadius: 4, background: `${ac}15`, color: ac, fontWeight: 700, border: `1px solid ${ac}30` }}>{isTr ? "🎯 Coach" : "🤾 Joueur"}</span>
@@ -1493,7 +1493,7 @@ export default function ClubDashboard({ user, profile }) {
                           <h4 style={{ margin: 0, fontSize: 14, color: C.text, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.title}</h4>
                           <p style={{ margin: "2px 0 0", fontSize: 11, color: C.dim }}>{a.city || "—"} · {new Date(a.created_at).toLocaleDateString("fr-FR")}</p>
                         </div>
-                        <div style={{ textAlign: "center", padding: "6px 14px", background: apps.length > 0 ? `${C.primary}15` : "rgba(255,255,255,0.04)", borderRadius: 10, border: `1px solid ${apps.length > 0 ? C.primary + "30" : C.border}`, minWidth: 70 }}>
+                        <div style={{ textAlign: "center", padding: "6px 14px", background: apps.length > 0 ? `${C.primary}15` : "rgba(11,21,38,0.05)", borderRadius: 10, border: `1px solid ${apps.length > 0 ? C.primary + "30" : C.border}`, minWidth: 70 }}>
                           <div style={{ fontSize: 18, fontWeight: 800, color: apps.length > 0 ? C.primaryLight : C.dim, fontFamily: "'Bebas Neue', sans-serif" }}>{apps.length}</div>
                           <div style={{ fontSize: 9, color: C.dim, textTransform: "uppercase", letterSpacing: 1, fontWeight: 600 }}>candidat{apps.length > 1 ? "s" : ""}</div>
                         </div>
@@ -1531,7 +1531,7 @@ export default function ClubDashboard({ user, profile }) {
                                     </div>
 
                                     {app.message && (
-                                      <div style={{ background: "rgba(255,255,255,0.03)", borderRadius: 10, padding: "10px 14px", marginBottom: 10, fontSize: 12, color: C.text, lineHeight: 1.6, fontStyle: "italic", borderLeft: `2px solid ${C.primary}40` }}>
+                                      <div style={{ background: "rgba(11,21,38,0.04)", borderRadius: 10, padding: "10px 14px", marginBottom: 10, fontSize: 12, color: C.text, lineHeight: 1.6, fontStyle: "italic", borderLeft: `2px solid ${C.primary}40` }}>
                                         « {app.message} »
                                       </div>
                                     )}

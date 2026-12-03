@@ -4,14 +4,14 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 
 const C = {
-  bg: "#0A0E1A",
+  bg: "#F3F5F9",
   primary: "#1D4ED8",
   primaryLight: "#3B82F6",
   green: "#10B981",
-  text: "#F1F5F9",
-  muted: "rgba(255,255,255,0.5)",
-  dim: "rgba(255,255,255,0.3)",
-  border: "rgba(255,255,255,0.08)",
+  text: "#0B1526",
+  muted: "rgba(11,21,38,0.55)",
+  dim: "rgba(11,21,38,0.40)",
+  border: "rgba(11,21,38,0.10)",
 };
 
 export default function PaymentSuccessPage() {
@@ -38,7 +38,7 @@ function PaymentSuccessContent() {
   return (
     <div style={{ minHeight: "100vh", background: C.bg, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'DM Sans', sans-serif", padding: 20 }}>
       <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-      <div style={{ width: "100%", maxWidth: 420, padding: "40px 32px", background: "rgba(255,255,255,0.03)", border: `1px solid ${C.border}`, borderRadius: 24, textAlign: "center" }}>
+      <div style={{ width: "100%", maxWidth: 420, padding: "40px 32px", background: "rgba(11,21,38,0.04)", border: `1px solid ${C.border}`, borderRadius: 24, textAlign: "center" }}>
         <div style={{ width: 64, height: 64, borderRadius: "50%", background: `${C.green}15`, border: `1px solid ${C.green}30`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, margin: "0 auto 20px" }}>
           ✅
         </div>

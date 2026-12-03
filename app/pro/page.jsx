@@ -11,9 +11,9 @@ import NotificationBell from "../../components/NotificationBell";
 const C = {
   primary: "#1D4ED8", primaryLight: "#3B82F6", primaryDark: "#1E3A8A",
   accent: "#DC2626", accentLight: "#F87171",
-  bg: "#0A0E1A", bgCard: "rgba(255,255,255,0.03)", bgHover: "rgba(255,255,255,0.07)",
-  surface: "#111827", border: "rgba(255,255,255,0.08)",
-  text: "#F1F5F9", muted: "rgba(255,255,255,0.5)", dim: "rgba(255,255,255,0.3)",
+  bg: "#F3F5F9", bgCard: "rgba(11,21,38,0.04)", bgHover: "rgba(11,21,38,0.06)",
+  surface: "#FFFFFF", border: "rgba(11,21,38,0.10)",
+  text: "#0B1526", muted: "rgba(11,21,38,0.55)", dim: "rgba(11,21,38,0.40)",
   green: "#10B981", greenBg: "rgba(16,185,129,0.12)", gold: "#FBBF24",
 };
 
@@ -121,12 +121,12 @@ export default function ProDashboard() {
       )}
 
       {/* Header */}
-      <header style={{ background: "rgba(10,14,26,0.9)", backdropFilter: "blur(20px)", borderBottom: `1px solid ${C.border}`, padding: "0 24px", position: "sticky", top: 0, zIndex: 100 }}>
+      <header style={{ background: "rgba(255,255,255,0.92)", backdropFilter: "blur(20px)", borderBottom: `1px solid ${C.border}`, padding: "0 24px", position: "sticky", top: 0, zIndex: 100 }}>
         <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", height: 64 }}>
           <Link href="/" style={{ display: "flex", alignItems: "center", gap: 12, textDecoration: "none" }}>
             <div style={{ width: 38, height: 38, borderRadius: 12, background: `linear-gradient(135deg, ${C.primary}, ${C.accent})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, boxShadow: `0 4px 16px ${C.primary}30` }}>🤾</div>
             <div>
-              <h1 style={{ fontSize: 22, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: 3, color: "#fff", lineHeight: 1, margin: 0 }}>HANDBALLCONNECT<span style={{ color: C.primary }}>AI</span></h1>
+              <h1 style={{ fontSize: 22, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: 3, color: C.text, lineHeight: 1, margin: 0 }}>HANDBALLCONNECT</h1>
               <span style={{ fontSize: 9, color: C.dim, letterSpacing: 2, fontWeight: 600 }}>ESPACE PRO</span>
             </div>
           </Link>
@@ -136,8 +136,8 @@ export default function ProDashboard() {
                 <span style={{ fontSize: 10, fontWeight: 700, color: C.gold, textTransform: "uppercase", letterSpacing: 1 }}>PRO</span>
               </div>
             )}
-            <Link href="/coaching" style={{ padding: "8px 14px", borderRadius: 10, border: `1px solid ${C.border}`, background: "rgba(255,255,255,0.04)", color: C.dim, textDecoration: "none", fontSize: 11, fontWeight: 600 }}>🎓 Coaching</Link>
-            <button onClick={() => setShowFeedback(true)} style={{ padding: "8px 14px", borderRadius: 10, border: `1px solid ${C.border}`, background: "rgba(255,255,255,0.04)", color: C.dim, fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "'DM Sans', sans-serif" }}>💬 Feedback</button>
+            <Link href="/coaching" style={{ padding: "8px 14px", borderRadius: 10, border: `1px solid ${C.border}`, background: "rgba(11,21,38,0.05)", color: C.dim, textDecoration: "none", fontSize: 11, fontWeight: 600 }}>🎓 Coaching</Link>
+            <button onClick={() => setShowFeedback(true)} style={{ padding: "8px 14px", borderRadius: 10, border: `1px solid ${C.border}`, background: "rgba(11,21,38,0.05)", color: C.dim, fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "'DM Sans', sans-serif" }}>💬 Feedback</button>
             <NotificationBell user={user} />
             <button onClick={handleLogout} style={{ padding: "8px 14px", borderRadius: 10, border: "1px solid rgba(239,68,68,0.2)", background: "rgba(239,68,68,0.08)", color: "#EF4444", fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "'DM Sans', sans-serif" }}>🚪 Déconnexion</button>
           </div>
@@ -186,7 +186,7 @@ export default function ProDashboard() {
             <button key={tab.key} onClick={() => setActiveTab(tab.key)} style={{ padding: "10px 18px", borderRadius: 10, border: "none", background: activeTab === tab.key ? `${C.primary}15` : "transparent", color: activeTab === tab.key ? C.primaryLight : C.dim, fontSize: 13, fontWeight: activeTab === tab.key ? 700 : 600, cursor: "pointer", display: "flex", alignItems: "center", gap: 8 }}>
               {tab.label}
               {tab.count !== undefined && (
-                <span style={{ padding: "2px 8px", borderRadius: 10, background: activeTab === tab.key ? `${C.primary}25` : "rgba(255,255,255,0.06)", fontSize: 10, color: activeTab === tab.key ? C.primaryLight : C.dim }}>{tab.count}</span>
+                <span style={{ padding: "2px 8px", borderRadius: 10, background: activeTab === tab.key ? `${C.primary}25` : "rgba(11,21,38,0.06)", fontSize: 10, color: activeTab === tab.key ? C.primaryLight : C.dim }}>{tab.count}</span>
               )}
             </button>
           ))}
@@ -375,7 +375,7 @@ function ProProfileEditor({ user, profile, onSave, onToast }) {
     onSave({ ...profile, ...fields });
   };
 
-  const inpS = { width: "100%", padding: "12px 16px", background: "rgba(255,255,255,0.04)", border: `1px solid ${C.border}`, borderRadius: 12, color: C.text, fontSize: 14, fontFamily: "inherit", outline: "none", boxSizing: "border-box" };
+  const inpS = { width: "100%", padding: "12px 16px", background: "rgba(11,21,38,0.05)", border: `1px solid ${C.border}`, borderRadius: 12, color: C.text, fontSize: 14, fontFamily: "inherit", outline: "none", boxSizing: "border-box" };
   const lblS = { fontSize: 10, color: C.dim, textTransform: "uppercase", letterSpacing: 1.5, fontWeight: 600, marginBottom: 6, display: "block" };
 
   return (
@@ -457,7 +457,7 @@ function ProProfileEditor({ user, profile, onSave, onToast }) {
       </div>
 
       <div style={{ display: "flex", gap: 12, justifyContent: "flex-end" }}>
-        <button onClick={save} disabled={saving} style={{ padding: "12px 32px", border: "none", borderRadius: 12, background: saving ? "rgba(255,255,255,0.06)" : `linear-gradient(135deg, ${C.primary}, ${C.primaryDark})`, color: saving ? C.dim : "#fff", fontSize: 13, fontWeight: 700, cursor: saving ? "wait" : "pointer", boxShadow: saving ? "none" : `0 6px 20px ${C.primary}30` }}>
+        <button onClick={save} disabled={saving} style={{ padding: "12px 32px", border: "none", borderRadius: 12, background: saving ? "rgba(11,21,38,0.06)" : `linear-gradient(135deg, ${C.primary}, ${C.primaryDark})`, color: saving ? C.dim : "#fff", fontSize: 13, fontWeight: 700, cursor: saving ? "wait" : "pointer", boxShadow: saving ? "none" : `0 6px 20px ${C.primary}30` }}>
           {saving ? "Enregistrement..." : "💾 Enregistrer"}
         </button>
       </div>
@@ -501,7 +501,7 @@ function JobApplyModal({ job, user, profile, onClose, onApplied }) {
     <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.8)", backdropFilter: "blur(12px)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
       <div onClick={e => e.stopPropagation()} style={{ background: `linear-gradient(180deg,${C.surface},${C.bg})`, borderRadius: 24, maxWidth: 520, width: "100%", maxHeight: "90vh", overflowY: "auto", border: `1px solid ${C.border}` }}>
         <div style={{ padding: "24px 28px", background: `${ctColor}10`, borderBottom: `1px solid ${ctColor}20`, position: "relative" }}>
-          <button onClick={onClose} style={{ position: "absolute", top: 16, right: 16, background: "rgba(255,255,255,0.06)", border: "none", color: C.dim, width: 32, height: 32, borderRadius: "50%", cursor: "pointer", fontSize: 16 }}>✕</button>
+          <button onClick={onClose} style={{ position: "absolute", top: 16, right: 16, background: "rgba(11,21,38,0.06)", border: "none", color: C.dim, width: 32, height: 32, borderRadius: "50%", cursor: "pointer", fontSize: 16 }}>✕</button>
           <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
             <Bdg color={ctColor}>{job.contract_type}</Bdg>
             {job.sector && <Bdg color={getSectorColor(job.sector)}>{getSectorLabel(job.sector)}</Bdg>}
@@ -539,7 +539,7 @@ function JobApplyModal({ job, user, profile, onClose, onApplied }) {
           )}
 
           <h4 style={{ fontSize: 11, color: C.dim, textTransform: "uppercase", letterSpacing: 1.5, fontWeight: 600, marginBottom: 10 }}>Votre candidature</h4>
-          <textarea value={message} onChange={e => setMessage(e.target.value)} placeholder="Présentez-vous et expliquez pourquoi vous correspondez au poste..." rows={4} style={{ width: "100%", padding: "12px 14px", background: "rgba(255,255,255,0.04)", border: `1px solid ${C.border}`, borderRadius: 10, color: C.text, fontSize: 13, outline: "none", resize: "vertical", fontFamily: "inherit", lineHeight: 1.6, boxSizing: "border-box", marginBottom: 14 }} />
+          <textarea value={message} onChange={e => setMessage(e.target.value)} placeholder="Présentez-vous et expliquez pourquoi vous correspondez au poste..." rows={4} style={{ width: "100%", padding: "12px 14px", background: "rgba(11,21,38,0.05)", border: `1px solid ${C.border}`, borderRadius: 10, color: C.text, fontSize: 13, outline: "none", resize: "vertical", fontFamily: "inherit", lineHeight: 1.6, boxSizing: "border-box", marginBottom: 14 }} />
 
           <div style={{ marginBottom: 16 }}>
             <label style={{ fontSize: 10, color: C.dim, textTransform: "uppercase", letterSpacing: 1.5, fontWeight: 600, marginBottom: 6, display: "block" }}>CV</label>
@@ -558,7 +558,7 @@ function JobApplyModal({ job, user, profile, onClose, onApplied }) {
           </div>
 
           {err && <div style={{ padding: "10px 14px", background: `${C.accent}10`, border: `1px solid ${C.accent}30`, borderRadius: 10, color: C.accent, fontSize: 12, marginBottom: 14 }}>{err}</div>}
-          <button onClick={submit} disabled={submitting} style={{ width: "100%", padding: "14px 0", border: "none", borderRadius: 12, background: submitting ? "rgba(255,255,255,0.08)" : `linear-gradient(135deg,${C.primary},${C.primaryDark})`, color: "#fff", fontSize: 13, fontWeight: 700, cursor: submitting ? "wait" : "pointer" }}>{submitting ? "Envoi..." : "Envoyer ma candidature"}</button>
+          <button onClick={submit} disabled={submitting} style={{ width: "100%", padding: "14px 0", border: "none", borderRadius: 12, background: submitting ? "rgba(11,21,38,0.10)" : `linear-gradient(135deg,${C.primary},${C.primaryDark})`, color: "#fff", fontSize: 13, fontWeight: 700, cursor: submitting ? "wait" : "pointer" }}>{submitting ? "Envoi..." : "Envoyer ma candidature"}</button>
         </div>
       </div>
     </div>

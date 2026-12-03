@@ -6,9 +6,9 @@ import Link from "next/link";
 const C = {
   primary: "#1D4ED8", primaryLight: "#3B82F6", primaryDark: "#1E3A8A",
   accent: "#DC2626", accentLight: "#F87171",
-  bg: "#0A0E1A", bgCard: "rgba(255,255,255,0.03)", bgHover: "rgba(255,255,255,0.07)",
-  surface: "#111827", border: "rgba(255,255,255,0.08)",
-  text: "#F1F5F9", muted: "rgba(255,255,255,0.5)", dim: "rgba(255,255,255,0.3)",
+  bg: "#F3F5F9", bgCard: "rgba(11,21,38,0.04)", bgHover: "rgba(11,21,38,0.06)",
+  surface: "#FFFFFF", border: "rgba(11,21,38,0.10)",
+  text: "#0B1526", muted: "rgba(11,21,38,0.55)", dim: "rgba(11,21,38,0.40)",
   green: "#10B981", gold: "#FBBF24",
 };
 
@@ -76,11 +76,11 @@ export default function AdminDashboard() {
 
   return (
     <div style={{ minHeight: "100vh", background: C.bg, color: C.text, fontFamily: "'DM Sans', sans-serif" }}>
-      <header style={{ background: "rgba(10,14,26,0.9)", backdropFilter: "blur(20px)", borderBottom: `1px solid ${C.border}`, padding: "0 24px", position: "sticky", top: 0, zIndex: 100 }}>
+      <header style={{ background: "rgba(255,255,255,0.92)", backdropFilter: "blur(20px)", borderBottom: `1px solid ${C.border}`, padding: "0 24px", position: "sticky", top: 0, zIndex: 100 }}>
         <div style={{ maxWidth: 1200, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", height: 64 }}>
           <Link href="/" style={{ display: "flex", alignItems: "center", gap: 12, textDecoration: "none" }}>
             <div style={{ width: 38, height: 38, borderRadius: 12, background: `linear-gradient(135deg, ${C.primary}, ${C.accent})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>🤾</div>
-            <h1 style={{ fontSize: 22, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: 3, color: "#fff", lineHeight: 1, margin: 0 }}>HANDBALLCONNECT<span style={{ color: C.primary }}>AI</span></h1>
+            <h1 style={{ fontSize: 22, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: 3, color: C.text, lineHeight: 1, margin: 0 }}>HANDBALLCONNECT</h1>
           </Link>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <span style={{ fontSize: 11, color: C.gold, padding: "4px 10px", borderRadius: 6, background: `${C.gold}12`, border: `1px solid ${C.gold}25`, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1 }}>Admin</span>

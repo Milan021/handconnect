@@ -7,9 +7,9 @@ import ChatWidget from "../../components/ChatWidget";
 const C = {
   primary: "#1D4ED8", primaryLight: "#3B82F6", primaryDark: "#1E3A8A",
   accent: "#DC2626", accentLight: "#F87171",
-  bg: "#0A0E1A", bgCard: "rgba(255,255,255,0.03)", bgHover: "rgba(255,255,255,0.07)",
-  surface: "#111827", border: "rgba(255,255,255,0.08)",
-  text: "#F1F5F9", muted: "rgba(255,255,255,0.5)", dim: "rgba(255,255,255,0.3)",
+  bg: "#F3F5F9", bgCard: "rgba(11,21,38,0.04)", bgHover: "rgba(11,21,38,0.06)",
+  surface: "#FFFFFF", border: "rgba(11,21,38,0.10)",
+  text: "#0B1526", muted: "rgba(11,21,38,0.55)", dim: "rgba(11,21,38,0.40)",
   green: "#10B981", gold: "#FBBF24",
 };
 
@@ -87,11 +87,11 @@ export default function CoachingPage() {
     <div style={{ minHeight: "100vh", background: C.bg, color: C.text, fontFamily: "'DM Sans', sans-serif" }}>
       {toast && <div style={{ position: "fixed", top: 24, right: 24, padding: "14px 22px", borderRadius: 14, zIndex: 9999, background: toast.startsWith("❌") ? "rgba(239,68,68,0.15)" : "rgba(16,185,129,0.15)", backdropFilter: "blur(20px)", border: `1px solid ${toast.startsWith("❌") ? "rgba(239,68,68,0.3)" : "rgba(16,185,129,0.3)"}`, color: toast.startsWith("❌") ? "#FCA5A5" : "#6EE7B7", fontSize: 13, fontWeight: 600 }}>{toast}</div>}
 
-      <header style={{ background: "rgba(10,14,26,0.9)", backdropFilter: "blur(20px)", borderBottom: `1px solid ${C.border}`, padding: "0 24px", position: "sticky", top: 0, zIndex: 100 }}>
+      <header style={{ background: "rgba(255,255,255,0.92)", backdropFilter: "blur(20px)", borderBottom: `1px solid ${C.border}`, padding: "0 24px", position: "sticky", top: 0, zIndex: 100 }}>
         <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", height: 64 }}>
           <Link href="/" style={{ display: "flex", alignItems: "center", gap: 12, textDecoration: "none" }}>
             <div style={{ width: 38, height: 38, borderRadius: 12, background: `linear-gradient(135deg, ${C.primary}, ${C.accent})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>🤾</div>
-            <h1 style={{ fontSize: 22, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: 3, color: "#fff", lineHeight: 1, margin: 0 }}>HANDBALLCONNECT<span style={{ color: C.primary }}>AI</span></h1>
+            <h1 style={{ fontSize: 22, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: 3, color: C.text, lineHeight: 1, margin: 0 }}>HANDBALLCONNECT</h1>
           </Link>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <Link href="/pro" style={{ padding: "8px 16px", borderRadius: 10, border: `1px solid ${C.border}`, color: C.muted, textDecoration: "none", fontSize: 12, fontWeight: 600 }}>← Mon espace</Link>
@@ -160,7 +160,7 @@ export default function CoachingPage() {
                     padding: "10px 0",
                     borderRadius: 10,
                     border: "none",
-                    background: alreadyRequested ? "rgba(255,255,255,0.04)" : `linear-gradient(135deg, ${C.primary}, ${C.primaryDark})`,
+                    background: alreadyRequested ? "rgba(11,21,38,0.05)" : `linear-gradient(135deg, ${C.primary}, ${C.primaryDark})`,
                     color: alreadyRequested ? C.dim : "#fff",
                     fontSize: 12,
                     fontWeight: 700,
@@ -188,7 +188,7 @@ export default function CoachingPage() {
               onChange={e => setRequestMsg(e.target.value)}
               placeholder="Présentez-vous et expliquez ce que vous attendez du mentorat..."
               rows={4}
-              style={{ width: "100%", padding: "12px 16px", background: "rgba(255,255,255,0.04)", border: `1px solid ${C.border}`, borderRadius: 12, color: C.text, fontSize: 13, fontFamily: "inherit", outline: "none", resize: "vertical", lineHeight: 1.6, boxSizing: "border-box", marginBottom: 16 }}
+              style={{ width: "100%", padding: "12px 16px", background: "rgba(11,21,38,0.05)", border: `1px solid ${C.border}`, borderRadius: 12, color: C.text, fontSize: 13, fontFamily: "inherit", outline: "none", resize: "vertical", lineHeight: 1.6, boxSizing: "border-box", marginBottom: 16 }}
             />
             <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
               <button onClick={() => setSelectedMentor(null)} style={{ padding: "10px 18px", borderRadius: 10, border: `1px solid ${C.border}`, background: "transparent", color: C.dim, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>Annuler</button>

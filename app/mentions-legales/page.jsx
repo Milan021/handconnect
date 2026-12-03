@@ -4,8 +4,8 @@ import Link from "next/link";
 const FONT_LINK = "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap";
 
 const C = {
-  bg:"#0A0E1A",text:"#F1F5F9",muted:"rgba(255,255,255,0.5)",dim:"rgba(255,255,255,0.3)",
-  border:"rgba(255,255,255,0.08)",primary:"#1D4ED8",
+  bg:"#F3F5F9",text:"#0B1526",muted:"rgba(11,21,38,0.55)",dim:"rgba(11,21,38,0.40)",
+  border:"rgba(11,21,38,0.10)",primary:"#1D4ED8",
 };
 
 export default function MentionsLegalesPage() {
@@ -26,7 +26,7 @@ export default function MentionsLegalesPage() {
         <div style={sectionStyle}>
           <h2 style={h2Style}>1. EDITEUR DU SITE</h2>
           <p style={pStyle}>Le site www.handballconnect.fr est edite par :</p>
-          <div style={{ padding: 20, background: "rgba(255,255,255,0.03)", borderRadius: 12, border: `1px solid ${C.border}`, marginBottom: 10 }}>
+          <div style={{ padding: 20, background: "rgba(11,21,38,0.04)", borderRadius: 12, border: `1px solid ${C.border}`, marginBottom: 10 }}>
             <p style={pStyle}><span style={labelStyle}>Raison sociale</span>Joker Team SAS</p>
             <p style={pStyle}><span style={labelStyle}>Forme juridique</span>Societe par Actions Simplifiee (SAS)</p>
             <p style={pStyle}><span style={labelStyle}>Siege social</span>Lyon, France</p>
@@ -39,7 +39,7 @@ export default function MentionsLegalesPage() {
 
         <div style={sectionStyle}>
           <h2 style={h2Style}>2. HEBERGEUR</h2>
-          <div style={{ padding: 20, background: "rgba(255,255,255,0.03)", borderRadius: 12, border: `1px solid ${C.border}`, marginBottom: 10 }}>
+          <div style={{ padding: 20, background: "rgba(11,21,38,0.04)", borderRadius: 12, border: `1px solid ${C.border}`, marginBottom: 10 }}>
             <p style={pStyle}><span style={labelStyle}>Raison sociale</span>Vercel Inc.</p>
             <p style={pStyle}><span style={labelStyle}>Adresse</span>340 S Lemon Ave #4133, Walnut, CA 91789, USA</p>
             <p style={pStyle}><span style={labelStyle}>Site web</span>https://vercel.com</p>
@@ -48,7 +48,7 @@ export default function MentionsLegalesPage() {
 
         <div style={sectionStyle}>
           <h2 style={h2Style}>3. BASE DE DONNEES</h2>
-          <div style={{ padding: 20, background: "rgba(255,255,255,0.03)", borderRadius: 12, border: `1px solid ${C.border}`, marginBottom: 10 }}>
+          <div style={{ padding: 20, background: "rgba(11,21,38,0.04)", borderRadius: 12, border: `1px solid ${C.border}`, marginBottom: 10 }}>
             <p style={pStyle}><span style={labelStyle}>Service</span>Supabase Inc.</p>
             <p style={pStyle}><span style={labelStyle}>Site web</span>https://supabase.com</p>
           </div>

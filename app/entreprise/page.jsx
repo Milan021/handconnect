@@ -11,9 +11,9 @@ import NotificationBell from "../../components/NotificationBell";
 const C = {
   primary: "#1D4ED8", primaryLight: "#3B82F6", primaryDark: "#1E3A8A",
   accent: "#DC2626", accentLight: "#F87171",
-  bg: "#0A0E1A", bgCard: "rgba(255,255,255,0.03)", bgHover: "rgba(255,255,255,0.07)",
-  surface: "#111827", border: "rgba(255,255,255,0.08)",
-  text: "#F1F5F9", muted: "rgba(255,255,255,0.5)", dim: "rgba(255,255,255,0.3)",
+  bg: "#F3F5F9", bgCard: "rgba(11,21,38,0.04)", bgHover: "rgba(11,21,38,0.06)",
+  surface: "#FFFFFF", border: "rgba(11,21,38,0.10)",
+  text: "#0B1526", muted: "rgba(11,21,38,0.55)", dim: "rgba(11,21,38,0.40)",
   green: "#10B981", greenBg: "rgba(16,185,129,0.12)", gold: "#FBBF24",
 };
 
@@ -137,17 +137,17 @@ export default function EntrepriseDashboard() {
       )}
 
       {/* Header */}
-      <header style={{ background: "rgba(10,14,26,0.9)", backdropFilter: "blur(20px)", borderBottom: `1px solid ${C.border}`, padding: "0 24px", position: "sticky", top: 0, zIndex: 100 }}>
+      <header style={{ background: "rgba(255,255,255,0.92)", backdropFilter: "blur(20px)", borderBottom: `1px solid ${C.border}`, padding: "0 24px", position: "sticky", top: 0, zIndex: 100 }}>
         <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", height: 64 }}>
           <Link href="/" style={{ display: "flex", alignItems: "center", gap: 12, textDecoration: "none" }}>
             <div style={{ width: 38, height: 38, borderRadius: 12, background: `linear-gradient(135deg, ${C.primary}, ${C.accent})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>🤾</div>
             <div>
-              <h1 style={{ fontSize: 22, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: 3, color: "#fff", margin: 0 }}>HANDBALLCONNECT<span style={{ color: C.primary }}>AI</span></h1>
+              <h1 style={{ fontSize: 22, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: 3, color: "#fff", margin: 0 }}>HANDBALLCONNECT</h1>
               <span style={{ fontSize: 9, color: C.dim, letterSpacing: 2, fontWeight: 600 }}>ESPACE ENTREPRISE</span>
             </div>
           </Link>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <button onClick={() => setShowFeedback(true)} style={{ padding: "8px 14px", borderRadius: 10, border: `1px solid ${C.border}`, background: "rgba(255,255,255,0.04)", color: C.dim, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>💬 Feedback</button>
+            <button onClick={() => setShowFeedback(true)} style={{ padding: "8px 14px", borderRadius: 10, border: `1px solid ${C.border}`, background: "rgba(11,21,38,0.05)", color: C.dim, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>💬 Feedback</button>
             <NotificationBell user={user} />
             <button onClick={handleLogout} style={{ padding: "8px 14px", borderRadius: 10, border: "1px solid rgba(239,68,68,0.2)", background: "rgba(239,68,68,0.08)", color: "#EF4444", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>🚪 Déconnexion</button>
           </div>
@@ -187,7 +187,7 @@ export default function EntrepriseDashboard() {
           ].map(tab => (
             <button key={tab.key} onClick={() => setActiveTab(tab.key)} style={{ padding: "10px 18px", borderRadius: 10, border: "none", background: activeTab === tab.key ? `${C.accent}15` : "transparent", color: activeTab === tab.key ? C.accentLight : C.dim, fontSize: 13, fontWeight: activeTab === tab.key ? 700 : 600, cursor: "pointer", display: "flex", alignItems: "center", gap: 8 }}>
               {tab.label}
-              {tab.count !== undefined && <span style={{ padding: "2px 8px", borderRadius: 10, background: activeTab === tab.key ? `${C.accent}25` : "rgba(255,255,255,0.06)", fontSize: 10 }}>{tab.count}</span>}
+              {tab.count !== undefined && <span style={{ padding: "2px 8px", borderRadius: 10, background: activeTab === tab.key ? `${C.accent}25` : "rgba(11,21,38,0.06)", fontSize: 10 }}>{tab.count}</span>}
             </button>
           ))}
         </div>
@@ -231,7 +231,7 @@ export default function EntrepriseDashboard() {
                           <h4 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: C.text }}>{job.title}</h4>
                           <p style={{ margin: "2px 0 0", fontSize: 11, color: C.dim }}>{job.city} · {new Date(job.created_at).toLocaleDateString("fr-FR")}</p>
                         </div>
-                        <div style={{ textAlign: "center", padding: "6px 14px", background: apps.length > 0 ? `${C.primary}15` : "rgba(255,255,255,0.04)", borderRadius: 10, border: `1px solid ${apps.length > 0 ? C.primary + "30" : C.border}` }}>
+                        <div style={{ textAlign: "center", padding: "6px 14px", background: apps.length > 0 ? `${C.primary}15` : "rgba(11,21,38,0.05)", borderRadius: 10, border: `1px solid ${apps.length > 0 ? C.primary + "30" : C.border}` }}>
                           <div style={{ fontSize: 18, fontWeight: 800, color: apps.length > 0 ? C.primaryLight : C.dim, fontFamily: "'Bebas Neue', sans-serif" }}>{apps.length}</div>
                           <div style={{ fontSize: 9, color: C.dim, textTransform: "uppercase" }}>candidat{apps.length > 1 ? "s" : ""}</div>
                         </div>
@@ -265,7 +265,7 @@ export default function EntrepriseDashboard() {
                                     </div>
                                   )}
                                   {app.message && (
-                                    <div style={{ background: "rgba(255,255,255,0.03)", borderRadius: 10, padding: "10px 14px", marginBottom: 10, fontSize: 12, color: C.text, fontStyle: "italic", borderLeft: `2px solid ${C.accent}40` }}>« {app.message} »</div>
+                                    <div style={{ background: "rgba(11,21,38,0.04)", borderRadius: 10, padding: "10px 14px", marginBottom: 10, fontSize: 12, color: C.text, fontStyle: "italic", borderLeft: `2px solid ${C.accent}40` }}>« {app.message} »</div>
                                   )}
                                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                                     {app.cv_url && <a href={app.cv_url} target="_blank" rel="noopener noreferrer" style={{ padding: "6px 12px", background: `${C.primary}15`, color: C.primaryLight, borderRadius: 6, fontSize: 11, fontWeight: 600, textDecoration: "none", border: `1px solid ${C.primary}30` }}>📄 CV</a>}
@@ -324,7 +324,7 @@ export default function EntrepriseDashboard() {
                     {player.athlete_skills?.length > 0 && (
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
                         {player.athlete_skills.slice(0, 4).map(s => (
-                          <span key={s} style={{ fontSize: 10, padding: "3px 8px", background: "rgba(255,255,255,0.04)", color: C.muted, borderRadius: 6 }}>{getSkillLabel(s)}</span>
+                          <span key={s} style={{ fontSize: 10, padding: "3px 8px", background: "rgba(11,21,38,0.05)", color: C.muted, borderRadius: 6 }}>{getSkillLabel(s)}</span>
                         ))}
                       </div>
                     )}
@@ -409,7 +409,7 @@ function CompanyEditor({ user, company, onSave }) {
     onSave(result.data);
   };
 
-  const inpS = { width: "100%", padding: "12px 16px", background: "rgba(255,255,255,0.04)", border: `1px solid ${C.border}`, borderRadius: 12, color: C.text, fontSize: 14, fontFamily: "inherit", outline: "none", boxSizing: "border-box" };
+  const inpS = { width: "100%", padding: "12px 16px", background: "rgba(11,21,38,0.05)", border: `1px solid ${C.border}`, borderRadius: 12, color: C.text, fontSize: 14, fontFamily: "inherit", outline: "none", boxSizing: "border-box" };
   const lblS = { fontSize: 10, color: C.dim, textTransform: "uppercase", letterSpacing: 1.5, fontWeight: 600, marginBottom: 6, display: "block" };
 
   return (
@@ -449,7 +449,7 @@ function CompanyEditor({ user, company, onSave }) {
       </div>
 
       <div style={{ display: "flex", gap: 12, justifyContent: "flex-end" }}>
-        <button onClick={save} disabled={saving || !form.name || !form.sector || !form.city} style={{ padding: "12px 32px", border: "none", borderRadius: 12, background: saving || !form.name || !form.sector || !form.city ? "rgba(255,255,255,0.06)" : `linear-gradient(135deg, ${C.accent}, #991B1B)`, color: saving ? C.dim : "#fff", fontSize: 13, fontWeight: 700, cursor: saving ? "wait" : "pointer" }}>
+        <button onClick={save} disabled={saving || !form.name || !form.sector || !form.city} style={{ padding: "12px 32px", border: "none", borderRadius: 12, background: saving || !form.name || !form.sector || !form.city ? "rgba(11,21,38,0.06)" : `linear-gradient(135deg, ${C.accent}, #991B1B)`, color: saving ? C.dim : "#fff", fontSize: 13, fontWeight: 700, cursor: saving ? "wait" : "pointer" }}>
           {saving ? "Enregistrement..." : company ? "💾 Enregistrer" : "🚀 Créer mon entreprise"}
         </button>
       </div>
@@ -481,7 +481,7 @@ function JobOfferForm({ user, company, onPublished }) {
     onPublished();
   };
 
-  const inpS = { width: "100%", padding: "12px 16px", background: "rgba(255,255,255,0.04)", border: `1px solid ${C.border}`, borderRadius: 12, color: C.text, fontSize: 14, fontFamily: "inherit", outline: "none", boxSizing: "border-box" };
+  const inpS = { width: "100%", padding: "12px 16px", background: "rgba(11,21,38,0.05)", border: `1px solid ${C.border}`, borderRadius: 12, color: C.text, fontSize: 14, fontFamily: "inherit", outline: "none", boxSizing: "border-box" };
   const lblS = { fontSize: 10, color: C.dim, textTransform: "uppercase", letterSpacing: 1.5, fontWeight: 600, marginBottom: 6, display: "block" };
 
   return (
@@ -555,7 +555,7 @@ function JobOfferForm({ user, company, onPublished }) {
       </div>
 
       <div style={{ display: "flex", gap: 12, justifyContent: "flex-end" }}>
-        <button onClick={save} disabled={saving || !form.title || !form.description || !form.city} style={{ padding: "12px 32px", border: "none", borderRadius: 12, background: saving || !form.title || !form.description || !form.city ? "rgba(255,255,255,0.06)" : `linear-gradient(135deg, ${C.accent}, #991B1B)`, color: saving ? C.dim : "#fff", fontSize: 13, fontWeight: 700, cursor: saving ? "wait" : "pointer" }}>
+        <button onClick={save} disabled={saving || !form.title || !form.description || !form.city} style={{ padding: "12px 32px", border: "none", borderRadius: 12, background: saving || !form.title || !form.description || !form.city ? "rgba(11,21,38,0.06)" : `linear-gradient(135deg, ${C.accent}, #991B1B)`, color: saving ? C.dim : "#fff", fontSize: 13, fontWeight: 700, cursor: saving ? "wait" : "pointer" }}>
           {saving ? "Publication..." : "📢 Publier l'offre"}
         </button>
       </div>
@@ -625,7 +625,7 @@ function SubscriptionBlock({ user, company, onPaid }) {
         </div>
       </div>
 
-      <button onClick={startCheckout} disabled={loading} style={{ padding: "16px 48px", borderRadius: 12, border: "none", background: loading ? "rgba(255,255,255,0.06)" : `linear-gradient(135deg, ${C.gold}, #D97706)`, color: loading ? C.dim : "#0A0E1A", fontSize: 15, fontWeight: 800, cursor: loading ? "wait" : "pointer", boxShadow: `0 8px 32px ${C.gold}20` }}>
+      <button onClick={startCheckout} disabled={loading} style={{ padding: "16px 48px", borderRadius: 12, border: "none", background: loading ? "rgba(11,21,38,0.06)" : `linear-gradient(135deg, ${C.gold}, #D97706)`, color: loading ? C.dim : "#F3F5F9", fontSize: 15, fontWeight: 800, cursor: loading ? "wait" : "pointer", boxShadow: `0 8px 32px ${C.gold}20` }}>
         {loading ? "Redirection..." : "💳 Payer 99€ / an"}
       </button>
       <p style={{ fontSize: 11, color: C.dim, marginTop: 12 }}>Paiement sécurisé par Stripe · Annulable à tout moment</p>

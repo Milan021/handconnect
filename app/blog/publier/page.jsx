@@ -9,7 +9,7 @@ const CATEGORIES = ["Transferts","Resultats","Interviews","Analyse","Clubs","For
 
 const C = {
   primary:"#1D4ED8",primaryDark:"#1E3A8A",green:"#10B981",accent:"#DC2626",
-  bg:"#0A0E1A",text:"#F1F5F9",muted:"rgba(255,255,255,0.5)",dim:"rgba(255,255,255,0.3)",border:"rgba(255,255,255,0.08)",
+  bg:"#F3F5F9",text:"#0B1526",muted:"rgba(11,21,38,0.55)",dim:"rgba(11,21,38,0.40)",border:"rgba(11,21,38,0.10)",
 };
 
 export default function BlogPublierPage() {
@@ -65,7 +65,7 @@ export default function BlogPublierPage() {
 
   const inpS={
     width:"100%",padding:"13px 16px",borderRadius:12,
-    border:`1px solid ${C.border}`,background:"rgba(255,255,255,0.04)",
+    border:`1px solid ${C.border}`,background:"rgba(11,21,38,0.05)",
     color:"#fff",fontSize:14,outline:"none",fontFamily:"'DM Sans',sans-serif",boxSizing:"border-box",
   };
   const lblS={fontSize:11,color:C.dim,fontWeight:600,letterSpacing:0.5,display:"block",marginBottom:6,textTransform:"uppercase"};
@@ -75,7 +75,7 @@ export default function BlogPublierPage() {
   if(success) return (
     <div style={{minHeight:"100vh",background:C.bg,display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"'DM Sans',sans-serif",padding:20}}>
       <link href={FONT_LINK} rel="stylesheet"/>
-      <div style={{width:440,padding:40,background:"rgba(255,255,255,0.03)",border:`1px solid ${C.border}`,borderRadius:24,backdropFilter:"blur(20px)",textAlign:"center"}}>
+      <div style={{width:440,padding:40,background:"rgba(11,21,38,0.04)",border:`1px solid ${C.border}`,borderRadius:24,backdropFilter:"blur(20px)",textAlign:"center"}}>
         <h1 style={{fontSize:24,fontFamily:"'Bebas Neue',sans-serif",letterSpacing:3,color:"#fff",margin:"0 0 8px"}}>ARTICLE PUBLIE</h1>
         <p style={{fontSize:13,color:C.muted,lineHeight:1.6,margin:"0 0 24px"}}>Votre article est maintenant visible dans l'onglet Blog.</p>
         <div style={{display:"flex",gap:10}}>
@@ -91,7 +91,7 @@ export default function BlogPublierPage() {
       <link href={FONT_LINK} rel="stylesheet"/>
       <div style={{position:"absolute",width:500,height:500,borderRadius:"50%",background:"radial-gradient(circle,rgba(139,92,246,0.06) 0%,transparent 70%)",top:-150,right:-100,pointerEvents:"none"}}/>
 
-      <div style={{width:560,padding:"36px 32px",background:"rgba(255,255,255,0.03)",border:`1px solid ${C.border}`,borderRadius:24,backdropFilter:"blur(20px)",position:"relative",zIndex:1}}>
+      <div style={{width:560,padding:"36px 32px",background:"rgba(11,21,38,0.04)",border:`1px solid ${C.border}`,borderRadius:24,backdropFilter:"blur(20px)",position:"relative",zIndex:1}}>
         <div style={{textAlign:"center",marginBottom:28}}>
           <h1 style={{fontSize:24,fontFamily:"'Bebas Neue',sans-serif",letterSpacing:3,color:"#fff",margin:"0 0 4px"}}>PUBLIER UN <span style={{color:"#8B5CF6"}}>ARTICLE</span></h1>
           <p style={{fontSize:12,color:C.dim,margin:0}}>Partagez l'actualite du handball amateur</p>
@@ -133,7 +133,7 @@ export default function BlogPublierPage() {
 
           <div style={{display:"flex",gap:10,marginTop:4}}>
             <Link href="/dashboard" style={{flex:1,padding:"14px 0",borderRadius:12,border:`1px solid ${C.border}`,background:"transparent",color:C.dim,fontSize:13,fontWeight:600,textDecoration:"none",textAlign:"center"}}>Annuler</Link>
-            <button onClick={handleSubmit} disabled={submitting} style={{flex:2,padding:"14px 0",borderRadius:12,border:"none",background:submitting?"rgba(255,255,255,0.08)":"linear-gradient(135deg,#8B5CF6,#6D28D9)",color:"#fff",fontSize:14,fontWeight:700,cursor:submitting?"not-allowed":"pointer",fontFamily:"'DM Sans',sans-serif",letterSpacing:1,boxShadow:submitting?"none":"0 4px 20px rgba(139,92,246,0.3)",opacity:submitting?0.6:1}}>{submitting?"Publication...":"PUBLIER L'ARTICLE"}</button>
+            <button onClick={handleSubmit} disabled={submitting} style={{flex:2,padding:"14px 0",borderRadius:12,border:"none",background:submitting?"rgba(11,21,38,0.10)":"linear-gradient(135deg,#8B5CF6,#6D28D9)",color:"#fff",fontSize:14,fontWeight:700,cursor:submitting?"not-allowed":"pointer",fontFamily:"'DM Sans',sans-serif",letterSpacing:1,boxShadow:submitting?"none":"0 4px 20px rgba(139,92,246,0.3)",opacity:submitting?0.6:1}}>{submitting?"Publication...":"PUBLIER L'ARTICLE"}</button>
           </div>
         </div>
 

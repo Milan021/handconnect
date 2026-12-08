@@ -3,19 +3,22 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogoMark } from "@/components/ui/Logo";
-
-const links = [
-  { href: "/", label: "Accueil" },
-  { href: "/emploi", label: "Emploi" },
-  { href: "/tarifs", label: "Tarifs" },
-  { href: "/app", label: "Démo" },
-];
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useLang } from "@/lib/i18n";
 
 export function Navbar() {
   const pathname = usePathname();
+  const { t } = useLang();
 
   // La landing éditoriale (/) et les écrans V2 (/app) ont leur propre chrome
   if (pathname === "/" || pathname.startsWith("/app")) return null;
+
+  const links = [
+    { href: "/", label: t("nav.home") },
+    { href: "/emploi", label: t("nav.jobs") },
+    { href: "/tarifs", label: t("nav.pricing") },
+    { href: "/app", label: t("nav.demo") },
+  ];
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50" style={{ background: "#0E1B33" }}>
@@ -39,19 +42,20 @@ export function Navbar() {
               {link.label}
             </Link>
           ))}
+          <span className="mx-1 hidden sm:inline-flex"><LanguageSwitcher tone="light" /></span>
           <Link
             href="/login"
             className="ml-1 hidden rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-colors hover:text-white sm:block"
             style={{ color: "rgba(255,255,255,.6)" }}
           >
-            Connexion
+            {t("nav.login")}
           </Link>
           <Link
             href="/register"
             className="ml-2 rounded-xl px-4 py-2 text-[13px] font-extrabold text-white transition-transform hover:-translate-y-0.5"
             style={{ background: "#E8590C" }}
           >
-            Créer mon profil
+            {t("nav.signup")}
           </Link>
         </div>
       </div>

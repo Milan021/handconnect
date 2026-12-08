@@ -72,6 +72,9 @@ export function MercatoScreen() {
           <span className="inline-block h-1.5 w-1.5 rounded-full bg-v2-orange" /> En direct
         </Chip>
       </div>
+      <p className="px-1 pt-1 text-[11px] text-v2-muted-2">
+        Identités anonymisées jusqu'à l'officialisation par le club.
+      </p>
 
       <Card className="px-4 py-1.5">
         <div className="flex flex-col">

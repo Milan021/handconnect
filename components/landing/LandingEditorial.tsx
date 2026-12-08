@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { LogoMark } from "@/components/ui/Logo";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useLang } from "@/lib/i18n";
 
 const NAVY = "#0E1B33";
 const ORANGE = "#E8590C";
@@ -47,10 +49,10 @@ const stepsContent = {
 };
 
 const stats = [
-  { v: "2 400", l: "joueuses et joueurs inscrits" },
-  { v: "310", l: "clubs présents" },
-  { v: "580", l: "mises en relation réussies" },
-  { v: "48 H", l: "pour une première réponse" },
+  { v: "2 400", lk: "stats.players" },
+  { v: "310", lk: "stats.clubs" },
+  { v: "580", lk: "stats.matches" },
+  { v: "48 H", lk: "stats.response" },
 ];
 
 const mercatoFeed = [
@@ -82,11 +84,12 @@ const players = [
 /* ── Composants ─────────────────────────────────────────── */
 
 function RoleToggle({ role, setRole }: { role: string; setRole: (r: string) => void }) {
+  const { t } = useLang();
   return (
     <div className="inline-flex rounded-full p-1" style={{ background: "rgba(14,27,51,.08)" }}>
       {[
-        { id: "joueur", label: "Joueuse / joueur", icon: "👤" },
-        { id: "club", label: "Club", icon: "🛡️" },
+        { id: "joueur", label: t("hero.role.player"), icon: "👤" },
+        { id: "club", label: t("hero.role.club"), icon: "🛡️" },
       ].map((r) => (
         <button
           key={r.id}
@@ -135,7 +138,16 @@ function FaqItem({ q, a }: { q: string; a: string }) {
 export function LandingEditorial() {
   const [role, setRole] = useState("joueur");
   const [ctaRole, setCtaRole] = useState("club");
-  const hero = heroContent[role as keyof typeof heroContent];
+  const { t } = useLang();
+  const hero = {
+    pitch: t(role === "club" ? "hero.pitch.club" : "hero.pitch.player"),
+    points: [
+      t(role === "club" ? "hero.point1.club" : "hero.point1.player"),
+      t(role === "club" ? "hero.point2.club" : "hero.point2.player"),
+      t(role === "club" ? "hero.point3.club" : "hero.point3.player"),
+    ],
+    cta: t(role === "club" ? "hero.cta.club" : "hero.cta"),
+  };
   const steps = stepsContent[role as keyof typeof stepsContent];
 
   return (
@@ -149,22 +161,23 @@ export function LandingEditorial() {
           </Link>
           <div className="hidden items-center gap-6 md:flex">
             {[
-              { href: "#comment", label: "Comment ça marche" },
-              { href: "#mercato", label: "Mercato" },
-              { href: "#reconversion", label: "Reconversion" },
-              { href: "#faq", label: "Questions" },
+              { href: "#comment", label: t("nav.how") },
+              { href: "#mercato", label: t("nav.mercato") },
+              { href: "#reconversion", label: t("nav.reconversion") },
+              { href: "#faq", label: t("nav.faq") },
             ].map((l) => (
               <a key={l.href} href={l.href} className="text-[13.5px] font-semibold transition-colors hover:text-white" style={{ color: "rgba(255,255,255,.65)" }}>
                 {l.label}
               </a>
             ))}
+            <LanguageSwitcher tone="light" />
           </div>
           <Link
             href="/register"
             className="rounded-xl px-5 py-2.5 text-[13.5px] font-extrabold text-white transition-transform hover:-translate-y-0.5"
             style={{ background: ORANGE }}
           >
-            Créer mon profil
+            {t("nav.signup")}
           </Link>
         </div>
       </nav>
@@ -178,23 +191,23 @@ export function LandingEditorial() {
               style={{ background: "rgba(232,89,12,.1)", color: ORANGE }}
             >
               <span className="h-1.5 w-1.5 rounded-full" style={{ background: ORANGE }} />
-              La plateforme des transferts du handball français
+              {t("hero.badge")}
             </div>
 
             <h1 className="font-display text-[clamp(52px,8vw,96px)] leading-[0.9] tracking-[0.01em]">
-              Le handball
-              <br />a son{" "}
+              {t("hero.title.1")}
+              <br />{t("hero.title.2")}{" "}
               <span
                 className="bg-clip-text text-transparent"
                 style={{ backgroundImage: "linear-gradient(90deg,#E8590C,#E8A33D,#2A9D8F)" }}
               >
-                réseau
+                {t("hero.title.network")}
               </span>
               .
             </h1>
 
             <p className="mt-4 text-[15px]" style={{ color: "rgba(14,27,51,.55)" }}>
-              Dites-nous qui vous êtes, on vous montre ce que vous y gagnez :
+              {t("hero.intro")}
             </p>
 
             <div className="mt-4">
@@ -223,11 +236,11 @@ export function LandingEditorial() {
                 {hero.cta} →
               </Link>
               <a href="#comment" className="text-[14px] font-bold underline underline-offset-4" style={{ color: NAVY }}>
-                Voir comment ça marche
+                {t("hero.how")}
               </a>
             </div>
             <p className="mt-3 text-[12.5px]" style={{ color: "rgba(14,27,51,.45)" }}>
-              Gratuit pour commencer · Sans engagement · 3 minutes
+              {t("hero.reassure")}
             </p>
           </div>
 
@@ -273,9 +286,9 @@ export function LandingEditorial() {
       <section style={{ background: NAVY }}>
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-6 py-12 text-center md:grid-cols-4">
           {stats.map((s) => (
-            <div key={s.l}>
+            <div key={s.lk}>
               <div className="font-display text-[44px] leading-none text-white">{s.v}</div>
-              <div className="mt-1.5 text-[12px] font-semibold" style={{ color: "rgba(255,255,255,.5)" }}>{s.l}</div>
+              <div className="mt-1.5 text-[12px] font-semibold" style={{ color: "rgba(255,255,255,.5)" }}>{t(s.lk)}</div>
             </div>
           ))}
         </div>
@@ -394,24 +407,24 @@ export function LandingEditorial() {
       <section style={{ background: NAVY }}>
         <div className="mx-auto max-w-2xl px-6 py-20 text-center">
           <h2 className="font-display text-[clamp(40px,6vw,68px)] leading-[0.92] text-white">
-            Prêt à entrer{" "}
+            {t("cta.title.1")}{" "}
             <span
               className="bg-clip-text text-transparent"
               style={{ backgroundImage: "linear-gradient(90deg,#E8590C,#E8A33D,#2A9D8F)" }}
             >
-              sur le terrain ?
+              {t("cta.title.2")}
             </span>
           </h2>
           <p className="mx-auto mt-4 max-w-md text-[15px]" style={{ color: "rgba(255,255,255,.55)" }}>
-            Laissez votre e-mail, on vous guide pour la suite. Gratuit et sans engagement.
+            {t("cta.subtitle")}
           </p>
 
           <div className="mt-8 text-left">
-            <p className="mb-2 text-[12px] font-bold" style={{ color: "rgba(255,255,255,.6)" }}>Je suis</p>
+            <p className="mb-2 text-[12px] font-bold" style={{ color: "rgba(255,255,255,.6)" }}>{t("cta.iam")}</p>
             <div className="inline-flex rounded-full p-1" style={{ background: "rgba(255,255,255,.1)" }}>
               {[
-                { id: "joueur", label: "Joueuse / joueur" },
-                { id: "club", label: "Un club" },
+                { id: "joueur", label: t("hero.role.player") },
+                { id: "club", label: t("hero.role.club") },
               ].map((r) => (
                 <button
                   key={r.id}
@@ -424,7 +437,7 @@ export function LandingEditorial() {
               ))}
             </div>
 
-            <p className="mb-2 mt-5 text-[12px] font-bold" style={{ color: "rgba(255,255,255,.6)" }}>Votre e-mail</p>
+            <p className="mb-2 mt-5 text-[12px] font-bold" style={{ color: "rgba(255,255,255,.6)" }}>{t("cta.email")}</p>
             <input
               type="email"
               placeholder="prenom@exemple.fr"
@@ -450,7 +463,7 @@ export function LandingEditorial() {
             <span className="font-display text-[16px] tracking-[0.03em]">HANDBALLCONNECT</span>
           </span>
           <p className="text-[12.5px]" style={{ color: "rgba(255,255,255,.45)" }}>
-            © 2026 HandballConnect · Le réseau du handball français
+            © 2026 HandballConnect · {t("footer.tagline")}
           </p>
         </div>
       </footer>

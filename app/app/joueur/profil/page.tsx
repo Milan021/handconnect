@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Chip, Eyebrow, Card, Progress, Avatar, Pill } from "@/components/demo/ui";
-import { player as demoPlayer } from "@/lib/demo/data";
 import {
   getSessionUser,
   loadPlayerProfile,
@@ -245,7 +244,31 @@ export default function ProfilJoueurPage() {
   }
 
   if (mode === "demo") {
-    return <DemoProfil />;
+    return (
+      <main className="pt-6">
+        <Card className="flex flex-col items-center gap-3 py-10 text-center">
+          <span className="text-2xl">🔒</span>
+          <b className="text-[15px]">Connecte-toi pour gérer ton profil</b>
+          <p className="max-w-[300px] text-[12.5px] leading-snug text-v2-muted">
+            Ton profil (poste, carrière, exigences) est visible par les clubs qui te matchent.
+          </p>
+          <div className="mt-1 flex gap-2">
+            <Link
+              href="/login"
+              className="rounded-xl bg-v2-cyan px-5 py-2.5 text-[13px] font-bold text-[#04222b] transition-opacity hover:opacity-90"
+            >
+              Se connecter
+            </Link>
+            <Link
+              href="/register?role=joueur"
+              className="rounded-xl border border-v2-line px-5 py-2.5 text-[13px] font-bold text-v2-text transition-colors hover:border-v2-cyan/40"
+            >
+              Créer mon profil
+            </Link>
+          </div>
+        </Card>
+      </main>
+    );
   }
 
   const initials =
@@ -714,119 +737,5 @@ function ChipEditor({
       </div>
       {note && <p className="mt-2.5 text-[11.5px] text-v2-muted">{note}</p>}
     </Card>
-  );
-}
-
-/* ── Version démo (non connecté) ────────────────────────── */
-function DemoProfil() {
-  const player = demoPlayer;
-  return (
-    <main className="pt-6">
-      <Link
-        href="/register?role=joueur"
-        className="mb-4 flex items-center gap-3 rounded-2xl border border-v2-cyan/30 px-4 py-3"
-        style={{ background: "linear-gradient(120deg,rgba(58,216,240,.12),rgba(58,216,240,.03))" }}
-      >
-        <span className="text-lg">✨</span>
-        <p className="flex-1 text-[12.5px] leading-snug text-v2-muted">
-          <b className="text-v2-text">Mode démo.</b> Crée ton compte gratuit pour remplir
-          ton vrai profil — il sera visible par les clubs.
-        </p>
-        <span className="text-[13px] font-bold text-v2-cyan">→</span>
-      </Link>
-
-      <div className="flex items-center justify-between px-1">
-        <h1 className="text-[22px] font-extrabold tracking-tight">Mon profil</h1>
-        <Chip tone="cyan">{player.profileCompletion} % complété</Chip>
-      </div>
-
-      <Card className="flex items-center gap-3.5">
-        <Avatar initials={player.initials} tone="cyan" size={52} radius={16} fontSize={16} />
-        <div className="min-w-0 flex-1">
-          <b className="text-[15px]">{player.name}</b>
-          <p className="mt-0.5 text-[12px] text-v2-muted">
-            {player.position} · {player.club}
-          </p>
-          <div className="mt-2 flex items-center gap-2">
-            <Progress value={player.profileCompletion} className="h-1.5 flex-1" />
-            <span className="font-display text-[15px] text-v2-cyan">{player.profileCompletion}%</span>
-          </div>
-        </div>
-      </Card>
-
-      <Card>
-        <Eyebrow>Mes caractéristiques</Eyebrow>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          {[
-            { label: "Poste", value: player.position },
-            { label: "Pied fort", value: player.foot },
-            { label: "Taille", value: player.height },
-            { label: "Âge", value: player.age },
-            { label: "Niveau", value: player.league },
-            { label: "Statut", value: player.status },
-          ].map((c) => (
-            <div key={c.label} className="rounded-xl border border-v2-line bg-v2-field px-3 py-2.5">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-v2-muted-2">
-                {c.label}
-              </p>
-              <p className="mt-0.5 text-[13px] font-semibold">{c.value}</p>
-            </div>
-          ))}
-        </div>
-      </Card>
-
-      <Card>
-        <Eyebrow>Mes points forts</Eyebrow>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {player.strengths.map((s) => (
-            <Chip key={s} tone="cyan">
-              {s}
-            </Chip>
-          ))}
-        </div>
-      </Card>
-
-      <Card>
-        <Eyebrow>Mes axes de progression</Eyebrow>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {player.improvements.map((s) => (
-            <Chip key={s} tone="orange">
-              {s}
-            </Chip>
-          ))}
-        </div>
-        <p className="mt-2.5 text-[11.5px] text-v2-muted">
-          Visibles uniquement par les clubs avec qui tu matches — jamais public.
-        </p>
-      </Card>
-
-      <Card>
-        <Eyebrow>Ma carrière</Eyebrow>
-        <div className="mt-3.5 flex flex-col">
-          {player.career.map((step, i) => (
-            <div key={step.club} className="flex gap-3">
-              <div className="flex flex-none flex-col items-center">
-                <span
-                  className={`h-2.5 w-2.5 rounded-full ${step.current ? "bg-v2-cyan" : "bg-v2-muted-2"}`}
-                  style={step.current ? { boxShadow: "0 0 12px rgba(58,216,240,.8)" } : undefined}
-                />
-                {i < player.career.length - 1 && <span className="w-0.5 flex-1 bg-v2-line" />}
-              </div>
-              <div className={i < player.career.length - 1 ? "pb-4" : ""}>
-                <b className="text-[13.5px]">{step.club}</b>
-                {step.current && (
-                  <Chip tone="cyan" className="ml-1.5 text-[10px]">
-                    actuel
-                  </Chip>
-                )}
-                <p className="mt-0.5 text-[12px] text-v2-muted">
-                  {step.period} · {step.detail}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </Card>
-    </main>
   );
 }

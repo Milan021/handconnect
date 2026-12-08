@@ -733,7 +733,7 @@ export const mercato = {
     {
       initials: "KM",
       tone: "cyan" as AvatarTone,
-      player: "Kylian M.",
+      player: "K. M.",
       to: "USAM Nîmes",
       detail: "Arrière droit · Proligue · il y a 2 h",
       status: "Signé",
@@ -742,7 +742,7 @@ export const mercato = {
     {
       initials: "SL",
       tone: "blue" as AvatarTone,
-      player: "Sofiane L.",
+      player: "S. L.",
       to: "Saran HB",
       detail: "Demi-centre · Proligue · il y a 5 h",
       status: "Essai",
@@ -751,7 +751,7 @@ export const mercato = {
     {
       initials: "MD",
       tone: "gold" as AvatarTone,
-      player: "Mathis D.",
+      player: "M. D.",
       to: "Fenix Toulouse",
       detail: "Gardien · N1 · hier",
       status: "Signé",

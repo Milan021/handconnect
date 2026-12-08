@@ -32,8 +32,8 @@ const ROLE_DOORS = [
     id: "coach",
     icon: "🎯",
     iconBg: "linear-gradient(135deg,#F2C14E,#4A3512)",
-    title: "Je suis coach / entraîneur",
-    desc: "Les clubs qui cherchent mon profil",
+    title: "Je suis coach (Senior / Jeunes)",
+    desc: "Les clubs qui cherchent mon profil d'entraîneur",
     accent: "#F2C14E",
   },
   {
@@ -54,29 +54,12 @@ const ROLE_DOORS = [
   },
 ];
 
-const LEGACY_DOORS = [
-  {
-    id: "joueur_pro",
-    icon: "🤾",
-    title: "Handballeur professionnel",
-    desc: "Je prépare ma reconversion et je cherche un emploi",
-  },
-  {
-    id: "entreprise",
-    icon: "🏢",
-    title: "Entreprise",
-    desc: "Je recrute des anciens handballeurs pros",
-  },
-];
-
 const ROLE_LABELS = {
   joueur: "joueuse / joueur",
   club: "club",
   coach: "coach",
   benevole: "bénévole",
   arbitre: "arbitre",
-  joueur_pro: "handballeur pro",
-  entreprise: "entreprise",
 };
 
 export default function RegisterPage() {
@@ -100,7 +83,7 @@ function RegisterPageContent() {
 
   useEffect(() => {
     const role = searchParams.get("role") || searchParams.get("type");
-    if (["joueur", "club", "coach", "benevole", "arbitre", "joueur_pro", "entreprise"].includes(role)) {
+    if (["joueur", "club", "coach", "benevole", "arbitre"].includes(role)) {
       setUserType(role);
       setStep(2);
     }
@@ -163,29 +146,6 @@ function RegisterPageContent() {
                 </span>
               </button>
             ))}
-
-            <div className="my-1 flex items-center gap-3">
-              <span className="h-px flex-1 bg-v2-line" />
-              <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-v2-muted-2">
-                Reconversion professionnelle
-              </span>
-              <span className="h-px flex-1 bg-v2-line" />
-            </div>
-
-            {LEGACY_DOORS.map((d) => (
-              <button
-                key={d.id}
-                onClick={() => selectType(d.id)}
-                className="group flex items-center gap-3.5 rounded-xl border border-v2-line bg-white/[0.02] px-4 py-3 text-left transition-all hover:translate-x-1 hover:border-v2-muted-2/40"
-              >
-                <span className="text-xl">{d.icon}</span>
-                <span className="flex-1">
-                  <span className="block text-[13px] font-bold text-v2-text">{d.title}</span>
-                  <span className="block text-[11.5px] text-v2-muted">{d.desc}</span>
-                </span>
-                <span className="text-v2-muted-2 transition-transform group-hover:translate-x-1">→</span>
-              </button>
-            ))}
           </div>
         )}
 
@@ -193,8 +153,6 @@ function RegisterPageContent() {
         {step === 2 && ["joueur", "club", "coach", "benevole", "arbitre"].includes(userType) && (
           <V2Form role={userType} onBack={() => setStep(1)} />
         )}
-        {step === 2 && userType === "joueur_pro" && <JoueurProForm onBack={() => setStep(1)} />}
-        {step === 2 && userType === "entreprise" && <EntrepriseForm onBack={() => setStep(1)} />}
 
         <div className="mt-6 border-t border-v2-line pt-5 text-center">
           <p className="text-[12.5px] text-v2-muted">
@@ -305,181 +263,3 @@ function V2Form({ role, onBack }) {
   );
 }
 
-/* ═══════ FORMULAIRE JOUEUR PRO ═══════ */
-function JoueurProForm({ onBack }) {
-  const [form, setForm] = useState({ firstName: "", lastName: "", email: "", password: "", confirmPassword: "", current_league: "", contract_end_date: "" });
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-
-  const upd = (k, v) => setForm((p) => ({ ...p, [k]: v }));
-
-  const submit = async (e) => {
-    e.preventDefault();
-    setError("");
-    if (form.password.length < 6) { setError("Le mot de passe doit contenir au moins 6 caractères"); return; }
-    if (form.password !== form.confirmPassword) { setError("Les mots de passe ne correspondent pas"); return; }
-    setLoading(true);
-
-    const { data, error: authError } = await supabase.auth.signUp({
-      email: form.email,
-      password: form.password,
-      options: { data: { first_name: form.firstName, last_name: form.lastName, user_type: "joueur_pro" } },
-    });
-
-    if (authError) { setError(authError.message); setLoading(false); return; }
-
-    if (data.user) {
-      await supabase.from("profiles").update({
-        first_name: form.firstName,
-        last_name: form.lastName,
-        user_type: "joueur_pro",
-        is_pro: true,
-        current_league: form.current_league || null,
-        contract_end_date: form.contract_end_date || null,
-        searching_job: true,
-      }).eq("id", data.user.id);
-    }
-
-    setLoading(false);
-    window.location.href = "/pro";
-  };
-
-  return (
-    <form onSubmit={submit} className="flex flex-col gap-3.5">
-      <button type="button" onClick={onBack} className="self-start text-[12px] text-v2-muted transition-colors hover:text-v2-cyan">
-        ← Retour
-      </button>
-      <div className="flex gap-2.5">
-        <div className="flex-1"><label className={labelCls}>Prénom</label><input value={form.firstName} onChange={(e) => upd("firstName", e.target.value)} required className={inputCls} /></div>
-        <div className="flex-1"><label className={labelCls}>Nom</label><input value={form.lastName} onChange={(e) => upd("lastName", e.target.value)} required className={inputCls} /></div>
-      </div>
-      <div><label className={labelCls}>Email</label><input type="email" value={form.email} onChange={(e) => upd("email", e.target.value)} required className={inputCls} /></div>
-      <div className="flex gap-2.5">
-        <div className="flex-1">
-          <label className={labelCls}>Ligue actuelle</label>
-          <select value={form.current_league} onChange={(e) => upd("current_league", e.target.value)} className={`${inputCls} cursor-pointer`}>
-            <option value="">—</option><option value="lnh">LNH</option><option value="proligue">Proligue</option><option value="starligue">Starligue</option><option value="d1f">D1 Féminine</option><option value="d2f">D2 Féminine</option><option value="d2m">D2 Masculine</option>
-          </select>
-        </div>
-        <div className="flex-1"><label className={labelCls}>Fin de contrat</label><input type="date" value={form.contract_end_date} onChange={(e) => upd("contract_end_date", e.target.value)} className={inputCls} /></div>
-      </div>
-      <div>
-        <label className={labelCls}>Mot de passe</label>
-        <div className="relative">
-          <input type={showPassword ? "text" : "password"} value={form.password} onChange={(e) => upd("password", e.target.value)} required placeholder="Minimum 6 caractères" className={`${inputCls} pr-16`} />
-          <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11.5px] font-semibold text-v2-muted transition-colors hover:text-v2-cyan">
-            {showPassword ? "Masquer" : "Voir"}
-          </button>
-        </div>
-      </div>
-      <div><label className={labelCls}>Confirmer le mot de passe</label><input type="password" value={form.confirmPassword} onChange={(e) => upd("confirmPassword", e.target.value)} required className={inputCls} /></div>
-      {error && <div className="rounded-[10px] border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-[12px] font-medium text-red-400">{error}</div>}
-      <button type="submit" disabled={loading} className="mt-1 w-full rounded-xl py-3.5 text-[14px] font-extrabold text-[#04222B] transition-all enabled:hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40" style={{ background: "linear-gradient(135deg,var(--color-v2-cyan),#18A8C8)", boxShadow: "0 8px 24px -8px rgba(58,216,240,.5)" }}>
-        {loading ? "Création…" : "Créer mon compte"}
-      </button>
-    </form>
-  );
-}
-
-/* ═══════ FORMULAIRE ENTREPRISE ═══════ */
-function EntrepriseForm({ onBack }) {
-  const [form, setForm] = useState({ firstName: "", lastName: "", email: "", password: "", confirmPassword: "", companyName: "", companySector: "", companyCity: "" });
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-
-  const upd = (k, v) => setForm((p) => ({ ...p, [k]: v }));
-
-  const submit = async (e) => {
-    e.preventDefault();
-    setError("");
-    if (form.password.length < 6) { setError("Le mot de passe doit contenir au moins 6 caractères"); return; }
-    if (form.password !== form.confirmPassword) { setError("Les mots de passe ne correspondent pas"); return; }
-    setLoading(true);
-
-    const { data, error: authError } = await supabase.auth.signUp({
-      email: form.email,
-      password: form.password,
-      options: { data: { first_name: form.firstName, last_name: form.lastName, user_type: "entreprise" } },
-    });
-
-    if (authError) { setError(authError.message); setLoading(false); return; }
-
-    if (data.user) {
-      await supabase.from("profiles").update({
-        first_name: form.firstName,
-        last_name: form.lastName,
-        user_type: "entreprise",
-      }).eq("id", data.user.id);
-
-      const { data: companyData } = await supabase.from("companies").insert({
-        owner_id: data.user.id,
-        name: form.companyName,
-        sector: form.companySector,
-        city: form.companyCity,
-      }).select().single();
-
-      // Rediriger vers Stripe Checkout
-      try {
-        const res = await fetch("/api/stripe/checkout", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            userId: data.user.id,
-            companyId: companyData?.id,
-            email: form.email,
-          }),
-        });
-        const checkout = await res.json();
-        if (checkout.url) {
-          window.location.href = checkout.url;
-          return;
-        }
-      } catch (err) {
-        console.error("Checkout error:", err);
-      }
-    }
-
-    setLoading(false);
-    window.location.href = "/entreprise";
-  };
-
-  return (
-    <form onSubmit={submit} className="flex flex-col gap-3.5">
-      <button type="button" onClick={onBack} className="self-start text-[12px] text-v2-muted transition-colors hover:text-v2-cyan">
-        ← Retour
-      </button>
-      <div className="flex gap-2.5">
-        <div className="flex-1"><label className={labelCls}>Prénom</label><input value={form.firstName} onChange={(e) => upd("firstName", e.target.value)} required className={inputCls} /></div>
-        <div className="flex-1"><label className={labelCls}>Nom</label><input value={form.lastName} onChange={(e) => upd("lastName", e.target.value)} required className={inputCls} /></div>
-      </div>
-      <div><label className={labelCls}>Email</label><input type="email" value={form.email} onChange={(e) => upd("email", e.target.value)} required className={inputCls} /></div>
-      <div><label className={labelCls}>Nom de l&apos;entreprise</label><input value={form.companyName} onChange={(e) => upd("companyName", e.target.value)} required className={inputCls} /></div>
-      <div className="flex gap-2.5">
-        <div className="flex-1">
-          <label className={labelCls}>Secteur</label>
-          <select value={form.companySector} onChange={(e) => upd("companySector", e.target.value)} required className={`${inputCls} cursor-pointer`}>
-            <option value="">—</option>
-            {SECTORS.filter((s) => s.id !== "autre").map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-          </select>
-        </div>
-        <div className="flex-1"><label className={labelCls}>Ville</label><input value={form.companyCity} onChange={(e) => upd("companyCity", e.target.value)} required className={inputCls} /></div>
-      </div>
-      <div>
-        <label className={labelCls}>Mot de passe</label>
-        <div className="relative">
-          <input type={showPassword ? "text" : "password"} value={form.password} onChange={(e) => upd("password", e.target.value)} required placeholder="Minimum 6 caractères" className={`${inputCls} pr-16`} />
-          <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11.5px] font-semibold text-v2-muted transition-colors hover:text-v2-cyan">
-            {showPassword ? "Masquer" : "Voir"}
-          </button>
-        </div>
-      </div>
-      <div><label className={labelCls}>Confirmer le mot de passe</label><input type="password" value={form.confirmPassword} onChange={(e) => upd("confirmPassword", e.target.value)} required className={inputCls} /></div>
-      {error && <div className="rounded-[10px] border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-[12px] font-medium text-red-400">{error}</div>}
-      <button type="submit" disabled={loading} className="mt-1 w-full rounded-xl py-3.5 text-[14px] font-extrabold text-[#2B1004] transition-all enabled:hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40" style={{ background: "linear-gradient(135deg,var(--color-v2-orange),#E85A17)", boxShadow: "0 8px 24px -8px rgba(255,122,69,.5)" }}>
-        {loading ? "Création…" : "Créer le compte entreprise"}
-      </button>
-    </form>
-  );
-}

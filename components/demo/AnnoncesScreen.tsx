@@ -6,7 +6,7 @@ import { Chip, Pill, Card, Avatar, Eyebrow } from "@/components/demo/ui";
 import { CompatRing } from "@/components/demo/CompatRing";
 import { annoncesPlaces, annonceEmploi, type AvatarTone } from "@/lib/demo/data";
 import { getSessionUser } from "@/lib/playerProfile";
-import { loadMatchedAnnonces, annoncePerks, BREAKDOWN_LABELS } from "@/lib/matching";
+import { loadAnnoncesWithAccess, annoncePerks, BREAKDOWN_LABELS } from "@/lib/matching";
 
 const POSITIONS = ["GB", "ARD", "ARG", "DC", "AID", "ALG", "Pivot"];
 
@@ -28,6 +28,8 @@ type MatchedAnnonce = {
   club_id: string;
   score: number;
   breakdown: Record<string, number>;
+  is_pro: boolean;
+  unlocked: boolean;
 };
 
 function ringColorFor(score: number) {
@@ -40,22 +42,88 @@ export function AnnoncesScreen() {
   const [mode, setMode] = useState("loading"); // loading | demo | real
   const [matched, setMatched] = useState<MatchedAnnonce[]>([]);
   const [openBreakdown, setOpenBreakdown] = useState<string | null>(null);
+  const [user, setUser] = useState<any>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [unlocking, setUnlocking] = useState<string | null>(null);
+
+  const load = async (uid: string) => {
+    try {
+      setMatched(await loadAnnoncesWithAccess(uid));
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
   useEffect(() => {
     (async () => {
-      const user = await getSessionUser();
-      if (!user) {
+      const u = await getSessionUser();
+      if (!u) {
         setMode("demo");
         return;
       }
-      try {
-        setMatched(await loadMatchedAnnonces(user.id));
-      } catch (e) {
-        console.error(e);
-      }
+      setUser(u);
+      await load(u.id);
       setMode("real");
     })();
   }, []);
+
+  // Retour de Stripe : on confirme le paiement puis on recharge
+  useEffect(() => {
+    if (mode !== "real") return;
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get("session_id");
+    if (!sessionId) return;
+    (async () => {
+      try {
+        const res = await fetch("/api/stripe/unlock", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sessionId }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          setToast("✓ Annonce débloquée — bonne discussion !");
+          if (user) await load(user.id);
+        } else {
+          setToast(`❌ ${data.error || "Erreur de confirmation du paiement"}`);
+        }
+      } catch (e) {
+        console.error(e);
+        setToast("❌ Erreur de confirmation du paiement");
+      }
+      window.history.replaceState({}, "", window.location.pathname);
+      setTimeout(() => setToast(null), 4000);
+    })();
+  }, [mode]);
+
+  const unlock = async (annonceId: string) => {
+    if (!user || unlocking) return;
+    setUnlocking(annonceId);
+    try {
+      const res = await fetch("/api/stripe/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "annonce_unlock",
+          userId: user.id,
+          annonceId,
+          email: user.email,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.url) {
+        window.location.href = data.url;
+        return;
+      }
+      setToast(`❌ ${data.error || "Erreur Stripe"}`);
+      setTimeout(() => setToast(null), 4000);
+    } catch (e) {
+      console.error(e);
+      setToast("❌ Erreur de paiement");
+      setTimeout(() => setToast(null), 4000);
+    }
+    setUnlocking(null);
+  };
 
   if (mode === "real") {
     return (
@@ -63,6 +131,9 @@ export function AnnoncesScreen() {
         matched={matched}
         openBreakdown={openBreakdown}
         setOpenBreakdown={setOpenBreakdown}
+        onUnlock={unlock}
+        unlocking={unlocking}
+        toast={toast}
       />
     );
   }
@@ -75,10 +146,16 @@ function RealAnnonces({
   matched,
   openBreakdown,
   setOpenBreakdown,
+  onUnlock,
+  unlocking,
+  toast,
 }: {
   matched: MatchedAnnonce[];
   openBreakdown: string | null;
   setOpenBreakdown: (id: string | null) => void;
+  onUnlock: (annonceId: string) => void;
+  unlocking: string | null;
+  toast: string | null;
 }) {
   return (
     <main className="pt-6">
@@ -111,62 +188,107 @@ function RealAnnonces({
           </Card>
         )}
 
-        {matched.map((a, i) => (
-          <Card key={a.annonce_id}>
-            <div className="flex items-start gap-3">
-              <Avatar
-                initials={(a.title || "??").slice(0, 2).toUpperCase()}
-                tone={tones[i % tones.length]}
-                size={44}
-                radius={13}
-              />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <b className="text-[14px]">{a.title}</b>
-                  {a.level && (
-                    <Chip tone="cyan" className="text-[10px]">{a.level}</Chip>
-                  )}
+        {matched.map((a, i) => {
+          const locked = a.is_pro && !a.unlocked;
+          return (
+            <Card key={a.annonce_id} style={locked ? { borderColor: "rgba(184,137,43,.4)" } : undefined}>
+              <div className="flex items-start gap-3">
+                {locked ? (
+                  <div className="grid h-[44px] w-[44px] flex-none select-none place-items-center rounded-[13px] border border-v2-line bg-v2-field text-[16px]">🔒</div>
+                ) : (
+                  <Avatar
+                    initials={(a.title || "??").slice(0, 2).toUpperCase()}
+                    tone={tones[i % tones.length]}
+                    size={44}
+                    radius={13}
+                  />
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <b className={locked ? "text-[14px] text-v2-muted-2" : "text-[14px]"}>
+                      {locked ? "Annonce Pro" : a.title}
+                    </b>
+                    {locked && (
+                      <Chip tone="gold" className="text-[10px]">Pro</Chip>
+                    )}
+                    {a.level && (
+                      <Chip tone="cyan" className="text-[10px]">{a.level}</Chip>
+                    )}
+                  </div>
+                  <p className="mt-1 text-[12px] text-v2-muted">
+                    {locked
+                      ? `${a.poste} · Identité du club masquée`
+                      : `${a.city || "France"}${a.description ? ` · ${a.description.slice(0, 60)}${a.description.length > 60 ? "…" : ""}` : ""}`}
+                  </p>
                 </div>
-                <p className="mt-1 text-[12px] text-v2-muted">
-                  {a.city || "France"}
-                  {a.description ? ` · ${a.description.slice(0, 60)}${a.description.length > 60 ? "…" : ""}` : ""}
-                </p>
+                <button type="button" onClick={() => !locked && setOpenBreakdown(openBreakdown === a.annonce_id ? null : a.annonce_id)}>
+                  <CompatRing score={a.score} color={ringColorFor(a.score)} />
+                </button>
               </div>
-              <button type="button" onClick={() => setOpenBreakdown(openBreakdown === a.annonce_id ? null : a.annonce_id)}>
-                <CompatRing score={a.score} color={ringColorFor(a.score)} />
-              </button>
-            </div>
 
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {annoncePerks(a).map((p: { label: string; tone: string }) => (
-                <Chip key={p.label} tone={p.tone as "green" | "cyan" | "gold"}>{p.label}</Chip>
-              ))}
-            </div>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {annoncePerks(a).map((p: { label: string; tone: string }) => (
+                  <Chip key={p.label} tone={p.tone as "green" | "cyan" | "gold"}>{p.label}</Chip>
+                ))}
+              </div>
 
-            {/* Breakdown du score */}
-            {openBreakdown === a.annonce_id && (
-              <div className="mt-3 rounded-xl border border-v2-line bg-v2-field p-3">
-                <Eyebrow>Pourquoi {a.score} ?</Eyebrow>
-                <div className="mt-2 flex flex-col gap-1.5">
-                  {Object.entries(a.breakdown || {}).map(([key, pts]) => (
-                    <div key={key} className="flex items-center justify-between text-[12px]">
-                      <span className="text-v2-muted">{BREAKDOWN_LABELS[key as keyof typeof BREAKDOWN_LABELS] || key}</span>
-                      <b className="text-v2-cyan">+{pts}</b>
-                    </div>
-                  ))}
+              {/* Breakdown du score */}
+              {openBreakdown === a.annonce_id && (
+                <div className="mt-3 rounded-xl border border-v2-line bg-v2-field p-3">
+                  <Eyebrow>Pourquoi {a.score} ?</Eyebrow>
+                  <div className="mt-2 flex flex-col gap-1.5">
+                    {Object.entries(a.breakdown || {}).map(([key, pts]) => (
+                      <div key={key} className="flex items-center justify-between text-[12px]">
+                        <span className="text-v2-muted">{BREAKDOWN_LABELS[key as keyof typeof BREAKDOWN_LABELS] || key}</span>
+                        <b className="text-v2-cyan">+{pts}</b>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            <div className="mt-3 flex items-center justify-between border-t border-v2-line pt-3">
-              <span className="text-[11px] text-v2-muted-2">
-                Publiée récemment
-              </span>
-              <span className="text-[12px] font-extrabold text-v2-cyan">Contacter →</span>
-            </div>
-          </Card>
-        ))}
+              {locked ? (
+                <div className="mt-3 border-t border-v2-line pt-3">
+                  <p className="mb-2.5 text-[11.5px] leading-snug text-v2-muted">
+                    Ce club a masqué son identité. Débloque l'annonce pour voir qui recrute et le contacter.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onUnlock(a.annonce_id)}
+                    disabled={unlocking === a.annonce_id}
+                    className="flex w-full items-center justify-center gap-2 rounded-[14px] border-none py-3 text-[13px] font-extrabold text-[#2B1004] transition-all enabled:hover:-translate-y-0.5 disabled:opacity-50"
+                    style={{ background: "linear-gradient(135deg,#F2C14E,#B8892B)", boxShadow: "0 8px 24px -8px rgba(184,137,43,.5)" }}
+                  >
+                    {unlocking === a.annonce_id ? "Redirection vers Stripe…" : "🔓 Débloquer — 5 €"}
+                  </button>
+                </div>
+              ) : (
+                <div className="mt-3 flex items-center justify-between border-t border-v2-line pt-3">
+                  <span className="text-[11px] text-v2-muted-2">
+                    Publiée récemment
+                  </span>
+                  <span className="text-[12px] font-extrabold text-v2-cyan">Contacter →</span>
+                </div>
+              )}
+            </Card>
+          );
+        })}
       </div>
+
+      {/* Toast */}
+      {toast && (
+        <div
+          className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-xl border px-5 py-3 text-[13px] font-semibold"
+          style={{
+            background: "#101E38",
+            borderColor: toast.startsWith("✓") ? "rgba(52,211,153,.4)" : "rgba(239,68,68,.4)",
+            color: toast.startsWith("✓") ? "#34D399" : "#F87171",
+            boxShadow: "0 16px 40px rgba(0,0,0,.5)",
+          }}
+        >
+          {toast}
+        </div>
+      )}
     </main>
   );
 }

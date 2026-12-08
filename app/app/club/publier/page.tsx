@@ -55,6 +55,7 @@ export default function PublierAnnoncePage() {
     job_type: "",
     training_evenings: [] as string[],
     weekend_ok: false,
+    is_pro: false,
   });
 
   useEffect(() => {
@@ -240,6 +241,24 @@ export default function PublierAnnoncePage() {
                 <path d="M20 6 9 17l-5-5" />
               </svg>
               Matchs le week-end
+            </Pill>
+          </span>
+        </div>
+      </Card>
+
+      {/* Annonce Pro */}
+      <Card style={{ borderColor: form.is_pro ? "rgba(184,137,43,.4)" : undefined }}>
+        <div className="flex items-center justify-between">
+          <div>
+            <Eyebrow>Annonce Pro</Eyebrow>
+            <p className="mt-1.5 text-[11.5px] leading-snug text-v2-muted">
+              Identité du club masquée pour les joueurs — ils débloquent l'annonce pour 5 €
+              quand le poste les intéresse vraiment. À réserver aux recrutements confidentiels.
+            </p>
+          </div>
+          <span onClick={() => set("is_pro", !form.is_pro)} className="cursor-pointer">
+            <Pill on={form.is_pro} className="px-3 py-1.5 text-[11.5px]">
+              {form.is_pro ? "Oui" : "Non"}
             </Pill>
           </span>
         </div>

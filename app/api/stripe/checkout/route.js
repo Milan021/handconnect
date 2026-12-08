@@ -1,15 +1,49 @@
-import { getStripe, ANNUAL_PRICE_CENTS } from "../../../../lib/stripe";
+import { getStripe, ANNUAL_PRICE_CENTS, UNLOCK_PRICE_CENTS } from "../../../../lib/stripe";
 import { NextResponse } from "next/server";
 
 export async function POST(req) {
   try {
-    const { userId, companyId, email } = await req.json();
+    const body = await req.json();
+    const stripe = getStripe();
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+
+    // ── Déblocage d'une annonce Pro (5 €) ──────────────────
+    if (body.type === "annonce_unlock") {
+      const { userId, annonceId, email } = body;
+      if (!userId || !annonceId) {
+        return NextResponse.json({ error: "Missing userId or annonceId" }, { status: 400 });
+      }
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ["card"],
+        mode: "payment",
+        line_items: [
+          {
+            price_data: {
+              currency: "eur",
+              product_data: {
+                name: "Annonce Pro — déblocage",
+                description: "Annonce débloquée pour ton compte, définitivement.",
+              },
+              unit_amount: UNLOCK_PRICE_CENTS,
+            },
+            quantity: 1,
+          },
+        ],
+        metadata: { userId, annonceId, type: "annonce_unlock" },
+        success_url: `${appUrl}/app/joueur/annonces?unlocked=${annonceId}&session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${appUrl}/app/joueur/annonces`,
+        customer_email: email || undefined,
+      });
+      return NextResponse.json({ sessionId: session.id, url: session.url });
+    }
+
+    // ── Abonnement annuel entreprise (existant) ────────────
+    const { userId, companyId, email } = body;
 
     if (!userId || !companyId) {
       return NextResponse.json({ error: "Missing userId or companyId" }, { status: 400 });
     }
 
-    const stripe = getStripe();
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
       mode: "payment",
@@ -31,8 +65,8 @@ export async function POST(req) {
         companyId,
         type: "annual_subscription",
       },
-      success_url: `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/payment/cancel`,
+      success_url: `${appUrl}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${appUrl}/payment/cancel`,
       customer_email: email || undefined,
     });
 

@@ -51,7 +51,7 @@ export default function CarteJoueur() {
 
         <div className="relative mt-3.5">
           <p className="font-display text-[34px] leading-[0.95] tracking-[0.03em]">{player.name.toUpperCase()}</p>
-          <p className="mt-1 text-[12.5px] text-v2-muted">{player.position} · {player.foot} · {player.height}{player.age !== "—" ? ` · ${player.age}` : ""}</p>
+          <p className="mt-1 text-[12.5px] text-v2-muted">{player.position} · {player.foot} · {player.height}{player.age !== "—" ? ` · ${player.age}` : ""}{player.desiredCity ? ` · Objectif : ${player.desiredCity}` : player.city ? ` · ${player.city}` : ""}</p>
           <div className="mt-2.5 flex flex-wrap gap-2">
             {!isEmpty && (
               <Chip tone="green">

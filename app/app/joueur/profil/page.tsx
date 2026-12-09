@@ -73,6 +73,10 @@ type ProfileForm = {
   job_type: string;
   job_compatible_training: boolean;
   work_status: string;
+  current_city: string;
+  desired_city: string;
+  desired_region: string;
+  mobility: string;
 };
 
 type CareerEntry = {
@@ -102,6 +106,10 @@ const emptyForm: ProfileForm = {
   job_type: "",
   job_compatible_training: true,
   work_status: "",
+  current_city: "",
+  desired_city: "",
+  desired_region: "",
+  mobility: "",
 };
 
 const emptyCareerForm: CareerEntry = {
@@ -143,6 +151,7 @@ export default function ProfilJoueurPage() {
           loadPlayerProfile(u.id),
         ]);
         setIdentity(id);
+        if (id?.city) setForm((p) => ({ ...p, current_city: id.city }));
         if (profile) {
           setForm({
             position: profile.position || "",
@@ -161,6 +170,10 @@ export default function ProfilJoueurPage() {
             job_type: profile.job_type || "",
             job_compatible_training: profile.job_compatible_training !== false,
             work_status: profile.work_status || "",
+            desired_city: profile.desired_city || "",
+            desired_region: profile.desired_region || "",
+            mobility: profile.mobility || "",
+            current_city: id?.city || "",
           });
         }
         setCareer(
@@ -354,6 +367,67 @@ export default function ProfilJoueurPage() {
               </Pill>
             </span>
           ))}
+        </div>
+      </Card>
+
+      {/* Localisation */}
+      <Card>
+        <Eyebrow>Où es-tu, où veux-tu aller</Eyebrow>
+        <p className="mt-1.5 text-[11.5px] leading-snug text-v2-muted">
+          Utilisée par le matching : un club dans ta ville de destination te trouvera plus facilement.
+        </p>
+        <div className="mt-3 grid grid-cols-2 gap-2.5">
+          <div>
+            <p className="mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-v2-muted">
+              Ville actuelle
+            </p>
+            <input
+              value={form.current_city}
+              onChange={(e) => set("current_city", e.target.value)}
+              placeholder="Saran"
+              className={inputCls}
+            />
+          </div>
+          <div>
+            <p className="mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-v2-muted">
+              Ville souhaitée
+            </p>
+            <input
+              value={form.desired_city}
+              onChange={(e) => set("desired_city", e.target.value)}
+              placeholder="Nîmes"
+              className={inputCls}
+            />
+          </div>
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-2.5">
+          <div>
+            <p className="mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-v2-muted">
+              Région visée (optionnel)
+            </p>
+            <input
+              value={form.desired_region}
+              onChange={(e) => set("desired_region", e.target.value)}
+              placeholder="Occitanie"
+              className={inputCls}
+            />
+          </div>
+          <div>
+            <p className="mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-v2-muted">
+              Mobilité
+            </p>
+            <select
+              value={form.mobility}
+              onChange={(e) => set("mobility", e.target.value)}
+              className={`${inputCls} cursor-pointer`}
+            >
+              <option value="">—</option>
+              <option value="local">Ville actuelle</option>
+              <option value="regional">Régional</option>
+              <option value="national">National</option>
+              <option value="international">International</option>
+            </select>
+          </div>
         </div>
       </Card>
 

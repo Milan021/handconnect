@@ -45,7 +45,7 @@ export function Navbar() {
           <span className="mx-1 hidden sm:inline-flex"><LanguageSwitcher tone="light" /></span>
           <Link
             href="/login"
-            className="ml-1 hidden rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-colors hover:text-white sm:block"
+            className="ml-1 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-colors hover:text-white"
             style={{ color: "rgba(255,255,255,.6)" }}
           >
             {t("nav.login")}

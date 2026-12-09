@@ -173,6 +173,13 @@ export function LandingEditorial() {
             <LanguageSwitcher tone="light" />
           </div>
           <Link
+            href="/login"
+            className="rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-colors hover:text-white"
+            style={{ color: "rgba(255,255,255,.65)" }}
+          >
+            {t("nav.login")}
+          </Link>
+          <Link
             href="/register"
             className="rounded-xl px-5 py-2.5 text-[13.5px] font-extrabold text-white transition-transform hover:-translate-y-0.5"
             style={{ background: ORANGE }}

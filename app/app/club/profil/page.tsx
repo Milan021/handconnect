@@ -1,4 +1,5 @@
 import { Chip, Eyebrow, Card, Avatar, Pill } from "@/components/demo/ui";
+import { LogoutButton } from "@/components/LogoutButton";
 import { club } from "@/lib/demo/data";
 
 export default function ProfilClub() {
@@ -155,6 +156,8 @@ export default function ProfilClub() {
       >
         Enregistrer
       </button>
+
+      <LogoutButton />
     </main>
   );
 }

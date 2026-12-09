@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Chip, Eyebrow, Card, Progress, Avatar, Pill } from "@/components/demo/ui";
+import { LogoutButton } from "@/components/LogoutButton";
 import {
   getSessionUser,
   loadPlayerProfile,
@@ -730,6 +731,8 @@ export default function ProfilJoueurPage() {
       >
         {saving ? "Enregistrement…" : "Enregistrer mon profil"}
       </button>
+
+      <LogoutButton />
 
       {/* Toast */}
       {toast && (

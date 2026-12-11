@@ -4,8 +4,13 @@ import { supabase } from "@/lib/supabase";
 
 export function LogoutButton({ className }: { className?: string }) {
   const logout = async () => {
-    await supabase.auth.signOut();
-    window.location.href = "/login";
+    try {
+      await supabase.auth.signOut({ scope: "local" });
+    } catch (e) {
+      console.error("Sign out error:", e);
+    } finally {
+      window.location.replace("/login");
+    }
   };
   return (
     <button

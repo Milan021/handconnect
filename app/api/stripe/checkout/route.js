@@ -5,7 +5,7 @@ export async function POST(req) {
   try {
     const body = await req.json();
     const stripe = getStripe();
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin;
 
     // ── Déblocage d'une annonce Pro (5 €) ──────────────────
     if (body.type === "annonce_unlock") {

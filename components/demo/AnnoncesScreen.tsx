@@ -6,7 +6,7 @@ import { Chip, Pill, Card, Avatar, Eyebrow } from "@/components/demo/ui";
 import { CompatRing } from "@/components/demo/CompatRing";
 import { annoncesPlaces, annonceEmploi, type AvatarTone } from "@/lib/demo/data";
 import { getSessionUser } from "@/lib/playerProfile";
-import { loadAnnoncesWithAccess, annoncePerks, BREAKDOWN_LABELS } from "@/lib/matching";
+import { loadAnnoncesWithAccess, claimFreeUnlock, annoncePerks, BREAKDOWN_LABELS } from "@/lib/matching";
 
 const POSITIONS = ["GB", "ARD", "ARG", "DC", "AID", "ALG", "Pivot"];
 
@@ -45,10 +45,22 @@ export function AnnoncesScreen() {
   const [user, setUser] = useState<any>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [unlocking, setUnlocking] = useState<string | null>(null);
+  const [hasPass, setHasPass] = useState(false);
+  const [passExpiresAt, setPassExpiresAt] = useState<string | null>(null);
+  const [freeAvailable, setFreeAvailable] = useState(false);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 4500);
+  };
 
   const load = async (uid: string) => {
     try {
-      setMatched(await loadAnnoncesWithAccess(uid));
+      const res = await loadAnnoncesWithAccess(uid);
+      setMatched(res.annonces);
+      setHasPass(res.hasPass);
+      setPassExpiresAt(res.passExpiresAt);
+      setFreeAvailable(res.freeAvailable);
     } catch (e) {
       console.error(e);
     }
@@ -82,29 +94,28 @@ export function AnnoncesScreen() {
         });
         const data = await res.json();
         if (res.ok) {
-          setToast("✓ Annonce débloquée — bonne discussion !");
+          showToast(data.pass ? "✓ Pass Mercato activé — toutes les annonces Pro sont débloquées !" : "✓ Annonce débloquée — bonne discussion !");
           if (user) await load(user.id);
         } else {
-          setToast(`❌ ${data.error || "Erreur de confirmation du paiement"}`);
+          showToast(`❌ ${data.error || "Erreur de confirmation du paiement"}`);
         }
       } catch (e) {
         console.error(e);
-        setToast("❌ Erreur de confirmation du paiement");
+        showToast("❌ Erreur de confirmation du paiement");
       }
       window.history.replaceState({}, "", window.location.pathname);
-      setTimeout(() => setToast(null), 4000);
     })();
   }, [mode]);
 
-  const unlock = async (annonceId: string) => {
+  const pay = async (type: "annonce_unlock" | "mercato_pass", annonceId?: string) => {
     if (!user || unlocking) return;
-    setUnlocking(annonceId);
+    setUnlocking(annonceId || "pass");
     try {
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          type: "annonce_unlock",
+          type,
           userId: user.id,
           annonceId,
           email: user.email,
@@ -115,12 +126,28 @@ export function AnnoncesScreen() {
         window.location.href = data.url;
         return;
       }
-      setToast(`❌ ${data.error || "Erreur Stripe"}`);
-      setTimeout(() => setToast(null), 4000);
+      showToast(`❌ ${data.error || "Erreur Stripe"}`);
     } catch (e) {
       console.error(e);
-      setToast("❌ Erreur de paiement");
-      setTimeout(() => setToast(null), 4000);
+      showToast("❌ Erreur de paiement");
+    }
+    setUnlocking(null);
+  };
+
+  const claimFree = async (annonceId: string) => {
+    if (!user || unlocking) return;
+    setUnlocking(annonceId);
+    try {
+      const ok = await claimFreeUnlock(user.id, annonceId);
+      if (ok) {
+        showToast("✓ Annonce offerte du mois débloquée !");
+      } else {
+        showToast("Ton offre mensuelle a déjà été utilisée.");
+      }
+      await load(user.id);
+    } catch (e: any) {
+      console.error(e);
+      showToast(`❌ ${e?.message || "Erreur lors du déblocage"}`);
     }
     setUnlocking(null);
   };
@@ -131,8 +158,12 @@ export function AnnoncesScreen() {
         matched={matched}
         openBreakdown={openBreakdown}
         setOpenBreakdown={setOpenBreakdown}
-        onUnlock={unlock}
+        onPay={pay}
+        onClaimFree={claimFree}
         unlocking={unlocking}
+        hasPass={hasPass}
+        passExpiresAt={passExpiresAt}
+        freeAvailable={freeAvailable}
         toast={toast}
       />
     );
@@ -146,15 +177,23 @@ function RealAnnonces({
   matched,
   openBreakdown,
   setOpenBreakdown,
-  onUnlock,
+  onPay,
+  onClaimFree,
   unlocking,
+  hasPass,
+  passExpiresAt,
+  freeAvailable,
   toast,
 }: {
   matched: MatchedAnnonce[];
   openBreakdown: string | null;
   setOpenBreakdown: (id: string | null) => void;
-  onUnlock: (annonceId: string) => void;
+  onPay: (type: "annonce_unlock" | "mercato_pass", annonceId?: string) => void;
+  onClaimFree: (annonceId: string) => void;
   unlocking: string | null;
+  hasPass: boolean;
+  passExpiresAt: string | null;
+  freeAvailable: boolean;
   toast: string | null;
 }) {
   return (
@@ -169,6 +208,37 @@ function RealAnnonces({
       <p className="mt-1 px-1 text-[12px] text-v2-muted">
         Triées par compatibilité avec ton profil — touche un score pour le détail.
       </p>
+
+      {hasPass ? (
+        <div className="mt-3 flex items-center gap-2.5 rounded-xl border border-v2-green/30 bg-v2-green/[0.08] px-3.5 py-2.5">
+          <span className="text-base">🎟️</span>
+          <p className="text-[12px] leading-snug text-v2-green">
+            <b>Pass Mercato actif</b>
+            {passExpiresAt
+              ? ` jusqu'au ${new Date(passExpiresAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}`
+              : ""}{" "}
+            — toutes les annonces Pro sont débloquées.
+          </p>
+        </div>
+      ) : (
+        <div
+          className="mt-3 flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3"
+          style={{ borderColor: "rgba(184,137,43,.35)", background: "linear-gradient(120deg,rgba(242,193,78,.12),rgba(242,193,78,.03))" }}
+        >
+          <div className="min-w-0">
+            <p className="text-[12.5px] font-extrabold">🎟️ Pass Mercato — 9,99 €</p>
+            <p className="text-[11px] text-v2-muted">Toutes les annonces Pro jusqu'au 30 juin, sans limite.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onPay("mercato_pass")}
+            disabled={unlocking === "pass"}
+            className="flex-none rounded-xl border border-v2-line bg-v2-field px-3 py-2 text-[11.5px] font-extrabold text-v2-text transition-colors hover:border-v2-cyan/40 disabled:opacity-50"
+          >
+            {unlocking === "pass" ? "…" : "Activer →"}
+          </button>
+        </div>
+      )}
 
       <div className="mt-4 flex flex-col gap-3">
         {matched.length === 0 && (
@@ -252,15 +322,42 @@ function RealAnnonces({
                   <p className="mb-2.5 text-[11.5px] leading-snug text-v2-muted">
                     Ce club a masqué son identité. Débloque l'annonce pour voir qui recrute et le contacter.
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => onUnlock(a.annonce_id)}
-                    disabled={unlocking === a.annonce_id}
-                    className="flex w-full items-center justify-center gap-2 rounded-[14px] border-none py-3 text-[13px] font-extrabold text-[#2B1004] transition-all enabled:hover:-translate-y-0.5 disabled:opacity-50"
-                    style={{ background: "linear-gradient(135deg,#F2C14E,#B8892B)", boxShadow: "0 8px 24px -8px rgba(184,137,43,.5)" }}
-                  >
-                    {unlocking === a.annonce_id ? "Redirection vers Stripe…" : "🔓 Débloquer — 5 €"}
-                  </button>
+                  {freeAvailable ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => onClaimFree(a.annonce_id)}
+                        disabled={unlocking === a.annonce_id}
+                        className="flex w-full items-center justify-center gap-2 rounded-[14px] border-none py-3 text-[13px] font-extrabold text-[#04222B] transition-all enabled:hover:-translate-y-0.5 disabled:opacity-50"
+                        style={{ background: "linear-gradient(135deg,var(--color-v2-cyan),#18A8C8)", boxShadow: "0 8px 24px -8px rgba(14,116,144,.4)" }}
+                      >
+                        {unlocking === a.annonce_id ? "Déblocage…" : "🎁 Débloquer — offert ce mois-ci"}
+                      </button>
+                      <p className="mt-2 text-center text-[11px] text-v2-muted-2">
+                        1ʳᵉ annonce Pro du mois offerte · ensuite 1 € l'annonce
+                      </p>
+                    </>
+                  ) : (
+                    <div className="flex flex-col gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onPay("annonce_unlock", a.annonce_id)}
+                        disabled={unlocking === a.annonce_id}
+                        className="flex w-full items-center justify-center gap-2 rounded-[14px] border-none py-3 text-[13px] font-extrabold text-[#2B1004] transition-all enabled:hover:-translate-y-0.5 disabled:opacity-50"
+                        style={{ background: "linear-gradient(135deg,#F2C14E,#B8892B)", boxShadow: "0 8px 24px -8px rgba(184,137,43,.5)" }}
+                      >
+                        {unlocking === a.annonce_id ? "Redirection vers Stripe…" : "🔓 Débloquer — 1 €"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onPay("mercato_pass")}
+                        disabled={unlocking === "pass"}
+                        className="flex w-full items-center justify-center gap-2 rounded-[14px] border border-v2-line bg-v2-field py-2.5 text-[12px] font-bold text-v2-text transition-colors hover:border-v2-cyan/40 disabled:opacity-50"
+                      >
+                        🎟️ Pass Mercato 9,99 € — illimité
+                      </button>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="mt-3 flex items-center justify-between border-t border-v2-line pt-3">

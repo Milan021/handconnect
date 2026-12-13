@@ -252,8 +252,9 @@ export default function PublierAnnoncePage() {
           <div>
             <Eyebrow>Annonce Pro</Eyebrow>
             <p className="mt-1.5 text-[11.5px] leading-snug text-v2-muted">
-              Identité du club masquée pour les joueurs — ils débloquent l'annonce pour 5 €
-              quand le poste les intéresse vraiment. À réserver aux recrutements confidentiels.
+              Identité du club masquée pour les joueurs — ils débloquent l'annonce pour 1 €
+              (offerte une fois par mois, ou incluse dans le Pass Mercato à 9,99 €). À réserver
+              aux recrutements confidentiels.
             </p>
           </div>
           <span onClick={() => set("is_pro", !form.is_pro)} className="cursor-pointer">

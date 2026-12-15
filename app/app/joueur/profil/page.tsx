@@ -10,7 +10,10 @@ import {
   loadIdentity,
   savePlayerProfile,
   computeCompletion,
+  exportPlayerData,
+  requestAccountDeletion,
 } from "@/lib/playerProfile";
+import { supabase } from "@/lib/supabase";
 
 const POSITIONS = ["GB", "ARG", "ARD", "DC", "ALG", "AID", "PIV"];
 const FEET = [
@@ -32,31 +35,6 @@ const DAYS = [
 ];
 const LEVELS = ["Starligue", "Proligue", "N1", "N2", "N3", "Pré-Nationale", "Régional", "D1F", "D2F"];
 
-const HOUSING_TYPES = [
-  { v: "studio", l: "Studio" },
-  { v: "t2", l: "T2" },
-  { v: "familial", l: "Familial" },
-];
-const SALARIES = [
-  { v: "<1500", l: "< 1 500 €" },
-  { v: "1500-2500", l: "1 500 – 2 500 €" },
-  { v: "2500-4000", l: "2 500 – 4 000 €" },
-  { v: ">4000", l: "> 4 000 €" },
-];
-const JOB_TYPES = [
-  { v: "logistique", l: "Logistique" },
-  { v: "animation", l: "Animation / BPJEPS" },
-  { v: "restauration", l: "Restauration" },
-  { v: "commerce", l: "Commerce" },
-  { v: "teletravail", l: "Télétravail" },
-  { v: "autre", l: "Autre" },
-];
-const WORK_STATUSES = [
-  { v: "francais_ue", l: "Français / UE", note: "aucune démarche" },
-  { v: "titre_sejour", l: "Titre de séjour valide", note: "papiers à jour" },
-  { v: "visa_requis", l: "Visa à prévoir", note: "démarches nécessaires" },
-];
-
 type ProfileForm = {
   position: string;
   foot: string;
@@ -67,17 +45,11 @@ type ProfileForm = {
   evenings: string[];
   weekend_ok: boolean;
   video_url: string;
-  needs_housing: boolean;
-  housing_type: string;
-  salary_expectation: string;
-  needs_job: boolean;
-  job_type: string;
-  job_compatible_training: boolean;
-  work_status: string;
   current_city: string;
   desired_city: string;
   desired_region: string;
   mobility: string;
+  is_public: boolean;
 };
 
 type CareerEntry = {
@@ -100,17 +72,11 @@ const emptyForm: ProfileForm = {
   evenings: [],
   weekend_ok: false,
   video_url: "",
-  needs_housing: false,
-  housing_type: "",
-  salary_expectation: "",
-  needs_job: false,
-  job_type: "",
-  job_compatible_training: true,
-  work_status: "",
   current_city: "",
   desired_city: "",
   desired_region: "",
   mobility: "",
+  is_public: true,
 };
 
 const emptyCareerForm: CareerEntry = {
@@ -137,6 +103,9 @@ export default function ProfilJoueurPage() {
   const [careerForm, setCareerForm] = useState<CareerEntry>(emptyCareerForm);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -164,16 +133,10 @@ export default function ProfilJoueurPage() {
             evenings: profile.evenings || [],
             weekend_ok: !!profile.weekend_ok,
             video_url: profile.video_url || "",
-            needs_housing: !!profile.needs_housing,
-            housing_type: profile.housing_type || "",
-            salary_expectation: profile.salary_expectation || "",
-            needs_job: !!profile.needs_job,
-            job_type: profile.job_type || "",
-            job_compatible_training: profile.job_compatible_training !== false,
-            work_status: profile.work_status || "",
             desired_city: profile.desired_city || "",
             desired_region: profile.desired_region || "",
             mobility: profile.mobility || "",
+            is_public: profile.is_public !== false,
             current_city: id?.city || "",
           });
         }
@@ -247,6 +210,43 @@ export default function ProfilJoueurPage() {
     }
     setSaving(false);
     setTimeout(() => setToast(null), 3000);
+  };
+
+  const exportData = async () => {
+    if (!user || exporting) return;
+    setExporting(true);
+    try {
+      const data = await exportPlayerData(user.id);
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `handballconnect-donnees-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setToast("✓ Export téléchargé");
+    } catch (e) {
+      console.error(e);
+      setToast("❌ Erreur lors de l'export");
+    }
+    setExporting(false);
+    setTimeout(() => setToast(null), 3000);
+  };
+
+  const deleteAccount = async () => {
+    if (deleting) return;
+    setDeleting(true);
+    try {
+      await requestAccountDeletion();
+      await supabase.auth.signOut({ scope: "local" });
+      window.location.replace("/login?deleted=1");
+    } catch (e) {
+      console.error(e);
+      setToast("❌ Erreur lors de la suppression");
+      setDeleting(false);
+      setConfirmDelete(false);
+      setTimeout(() => setToast(null), 3000);
+    }
   };
 
   if (mode === "loading") {
@@ -457,113 +457,20 @@ export default function ProfilJoueurPage() {
         note="Visibles uniquement par les clubs avec qui tu matches — jamais public."
       />
 
-      {/* Exigences */}
+      {/* Visibilité de la fiche */}
       <Card>
-        <Eyebrow>Mes exigences</Eyebrow>
-        <p className="mt-2 text-[11.5px] text-v2-muted">
-          Visibles par les clubs — ils te proposent des offres qui matchent vraiment.
-        </p>
-
-        {/* Logement */}
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <p className="text-[12.5px] font-semibold">Logement fourni par le club</p>
-          <span onClick={() => set("needs_housing", !form.needs_housing)} className="cursor-pointer">
-            <Pill on={form.needs_housing} className="px-3 py-1.5 text-[11.5px]">
-              {form.needs_housing ? "Oui" : "Non"}
-            </Pill>
-          </span>
-        </div>
-        {form.needs_housing && (
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {HOUSING_TYPES.map((h) => (
-              <span key={h.v} onClick={() => set("housing_type", h.v)} className="cursor-pointer">
-                <Pill on={form.housing_type === h.v} className="px-3 py-1.5 text-[11.5px]">
-                  {h.l}
-                </Pill>
-              </span>
-            ))}
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <Eyebrow>Fiche visible par les clubs</Eyebrow>
+            <p className="mt-1.5 text-[11.5px] leading-snug text-v2-muted">
+              Seuls les clubs connectés te voient. Désactive pour sortir des recherches.
+            </p>
           </div>
-        )}
-
-        {/* Salaire */}
-        <p className="mt-4 mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-v2-muted">
-          Prétention salariale (mensuelle)
-        </p>
-        <div className="flex flex-wrap gap-1.5">
-          {SALARIES.map((s) => (
-            <span
-              key={s.v}
-              onClick={() => set("salary_expectation", form.salary_expectation === s.v ? "" : s.v)}
-              className="cursor-pointer"
-            >
-              <Pill on={form.salary_expectation === s.v} className="px-3 py-1.5 text-[11.5px]">
-                {s.l}
-              </Pill>
-            </span>
-          ))}
-        </div>
-
-        {/* Emploi */}
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <p className="text-[12.5px] font-semibold">Emploi à côté du handball</p>
-          <span onClick={() => set("needs_job", !form.needs_job)} className="cursor-pointer">
-            <Pill on={form.needs_job} className="px-3 py-1.5 text-[11.5px]">
-              {form.needs_job ? "Je cherche" : "Non"}
+          <span onClick={() => set("is_public", !form.is_public)} className="cursor-pointer">
+            <Pill on={form.is_public} className="px-3 py-1.5 text-[11.5px]">
+              {form.is_public ? "Oui" : "Non"}
             </Pill>
           </span>
-        </div>
-        {form.needs_job && (
-          <>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {JOB_TYPES.map((j) => (
-                <span key={j.v} onClick={() => set("job_type", j.v)} className="cursor-pointer">
-                  <Pill on={form.job_type === j.v} className="px-3 py-1.5 text-[11.5px]">
-                    {j.l}
-                  </Pill>
-                </span>
-              ))}
-            </div>
-            <div className="mt-2">
-              <span
-                onClick={() => set("job_compatible_training", !form.job_compatible_training)}
-                className="cursor-pointer"
-              >
-                <Pill on={form.job_compatible_training} className="px-3 py-1.5 text-[11.5px]">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  Compatible avec les entraînements
-                </Pill>
-              </span>
-            </div>
-          </>
-        )}
-      </Card>
-
-      {/* Statut administratif */}
-      <Card>
-        <Eyebrow>Statut administratif</Eyebrow>
-        <p className="mt-2 text-[11.5px] text-v2-muted">
-          Les clubs amateurs privilégient les joueurs en règle en France — c&apos;est
-          affiché sur ta carte et tes annonces d&apos;arrivée.
-        </p>
-        <div className="mt-3 flex flex-col gap-1.5">
-          {WORK_STATUSES.map((s) => (
-            <span key={s.v} onClick={() => set("work_status", s.v)} className="cursor-pointer">
-              <div
-                className={`flex items-center justify-between rounded-xl border px-3 py-2.5 transition-colors ${
-                  form.work_status === s.v
-                    ? "border-v2-cyan bg-v2-cyan/[0.08]"
-                    : "border-v2-line bg-v2-field"
-                }`}
-              >
-                <span className="text-[12.5px] font-semibold">{s.l}</span>
-                <span className={`text-[11px] font-semibold ${s.v === "visa_requis" ? "text-v2-orange" : "text-v2-green"}`}>
-                  {s.note}
-                </span>
-              </div>
-            </span>
-          ))}
         </div>
       </Card>
 
@@ -731,6 +638,63 @@ export default function ProfilJoueurPage() {
       >
         {saving ? "Enregistrement…" : "Enregistrer mon profil"}
       </button>
+
+      {/* Données personnelles (RGPD) */}
+      <Card>
+        <Eyebrow>Mes données personnelles</Eyebrow>
+        <p className="mt-1.5 text-[11.5px] leading-snug text-v2-muted">
+          Exporte ton dossier ou supprime ton compte. La suppression anonymise ta fiche
+          immédiatement (finalisation côté compte sous 30 jours).
+        </p>
+        <div className="mt-3 flex gap-2">
+          <button
+            type="button"
+            onClick={exportData}
+            disabled={exporting}
+            className="flex-1 rounded-xl border border-v2-line bg-v2-field py-2.5 text-[12px] font-bold text-v2-text transition-colors hover:border-v2-cyan/40 disabled:opacity-50"
+          >
+            {exporting ? "Export…" : "⬇ Exporter mes données (JSON)"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirmDelete(true)}
+            className="flex-1 rounded-xl border border-red-500/30 bg-red-500/[0.06] py-2.5 text-[12px] font-bold text-red-500 transition-colors hover:bg-red-500/[0.12]"
+          >
+            Supprimer mon compte
+          </button>
+        </div>
+      </Card>
+
+      {/* Confirmation suppression */}
+      {confirmDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-6" onClick={() => !deleting && setConfirmDelete(false)}>
+          <div className="w-full max-w-[340px] rounded-2xl border border-v2-line bg-v2-panel p-5" onClick={(e) => e.stopPropagation()}>
+            <b className="text-[15px]">Supprimer définitivement ?</b>
+            <p className="mt-2 text-[12.5px] leading-relaxed text-v2-muted">
+              Ta fiche et ton parcours seront anonymisés immédiatement. Cette action est
+              irréversible.
+            </p>
+            <div className="mt-4 flex gap-2">
+              <button
+                type="button"
+                onClick={() => !deleting && setConfirmDelete(false)}
+                disabled={deleting}
+                className="flex-1 rounded-xl border border-v2-line py-2.5 text-[12.5px] font-bold text-v2-text"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={deleteAccount}
+                disabled={deleting}
+                className="flex-1 rounded-xl bg-red-500 py-2.5 text-[12.5px] font-extrabold text-white disabled:opacity-50"
+              >
+                {deleting ? "Suppression…" : "Oui, supprimer"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <LogoutButton />
 

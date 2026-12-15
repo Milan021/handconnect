@@ -16,6 +16,14 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [checking, setChecking] = useState(true);
+  const [deletedNotice, setDeletedNotice] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("deleted")) {
+      setDeletedNotice(true);
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }, []);
 
   // Redirection post-login selon le rôle (l'app V2)
   const appHome = (ut) =>
@@ -126,6 +134,12 @@ export default function LoginPage() {
               </button>
             </div>
           </div>
+
+          {deletedNotice && (
+            <div className="rounded-[10px] border border-v2-green/40 bg-v2-green/10 px-3.5 py-2.5 text-[12.5px] font-medium text-v2-green">
+              ✓ Ton compte a été supprimé et tes données anonymisées. À bientôt sur les terrains.
+            </div>
+          )}
 
           {error && (
             <div className="rounded-[10px] border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-[12.5px] font-medium text-red-400">

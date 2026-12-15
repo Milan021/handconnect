@@ -36,6 +36,7 @@ const ROLE_DOORS = [
   },
   {
     id: "coach",
+    hidden: true,
     icon: "🎯",
     iconBg: "linear-gradient(135deg,#F2C14E,#4A3512)",
     title: "Je suis coach (Senior / Jeunes)",
@@ -47,6 +48,7 @@ const ROLE_DOORS = [
   },
   {
     id: "benevole",
+    hidden: true,
     icon: "🤝",
     iconBg: "linear-gradient(135deg,#34D399,#0C3325)",
     title: "Je veux devenir bénévole",
@@ -58,6 +60,7 @@ const ROLE_DOORS = [
   },
   {
     id: "arbitre",
+    hidden: true,
     icon: "🟨",
     iconBg: "linear-gradient(135deg,#F2C14E,#B8892B)",
     title: "Je suis arbitre",
@@ -139,7 +142,7 @@ function RegisterPageContent() {
         {/* Étape 1 : choix du rôle */}
         {step === 1 && (
           <div className="flex flex-col gap-3">
-            {ROLE_DOORS.map((d) => (
+            {ROLE_DOORS.filter((d) => !d.hidden).map((d) => (
               <button
                 key={d.id}
                 onClick={() => selectType(d.id)}
@@ -207,6 +210,9 @@ function V2Form({ role, roleMeta, onBack }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [acceptPrivacy, setAcceptPrivacy] = useState(false);
+  const [acceptCommercial, setAcceptCommercial] = useState(false);
 
   const accent = roleMeta?.accent || "#3AD8F0";
   const btnBg = roleMeta?.btnBg || "linear-gradient(135deg,var(--color-v2-cyan),#18A8C8)";
@@ -221,6 +227,7 @@ function V2Form({ role, roleMeta, onBack }) {
     setError("");
     if (form.password.length < 6) { setError("Le mot de passe doit contenir au moins 6 caractères"); return; }
     if (form.password !== form.confirmPassword) { setError("Les mots de passe ne correspondent pas"); return; }
+    if (!acceptTerms || !acceptPrivacy) { setError("Tu dois accepter les CGU et la politique de confidentialité pour continuer"); return; }
     setLoading(true);
 
     const first = isClub ? form.clubName.trim() : form.firstName.trim();
@@ -242,11 +249,17 @@ function V2Form({ role, roleMeta, onBack }) {
     if (authError) { setError(authError.message); setLoading(false); return; }
 
     if (data.user) {
+      const now = new Date().toISOString();
       await supabase.from("profiles").update({
         first_name: first,
         last_name: last,
         user_type: role,
         city: form.city || null,
+        consents: {
+          cgu_at: now,
+          privacy_at: now,
+          commercial_at: acceptCommercial ? now : null,
+        },
       }).eq("id", data.user.id);
 
       if (isClub) {
@@ -361,6 +374,20 @@ function V2Form({ role, roleMeta, onBack }) {
       <div>
         <label className={labelCls}>Confirmer le mot de passe</label>
         <input type="password" value={form.confirmPassword} onChange={(e) => upd("confirmPassword", e.target.value)} required autoComplete="new-password" className={inputCls} />
+      </div>
+      <div className="flex flex-col gap-1.5 rounded-xl border border-v2-line bg-v2-field px-3 py-2.5">
+        <label className="flex cursor-pointer items-start gap-2 text-[11.5px] leading-snug text-v2-muted">
+          <input type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="mt-0.5" required />
+          <span>J'accepte les <Link href="/cgu" className="font-bold text-v2-cyan hover:underline">CGU</Link> *</span>
+        </label>
+        <label className="flex cursor-pointer items-start gap-2 text-[11.5px] leading-snug text-v2-muted">
+          <input type="checkbox" checked={acceptPrivacy} onChange={(e) => setAcceptPrivacy(e.target.checked)} className="mt-0.5" required />
+          <span>J'accepte la <Link href="/politique-confidentialite" className="font-bold text-v2-cyan hover:underline">politique de confidentialité</Link> *</span>
+        </label>
+        <label className="flex cursor-pointer items-start gap-2 text-[11.5px] leading-snug text-v2-muted">
+          <input type="checkbox" checked={acceptCommercial} onChange={(e) => setAcceptCommercial(e.target.checked)} className="mt-0.5" />
+          <span>Je souhaite recevoir les infos de la plateforme (facultatif)</span>
+        </label>
       </div>
       {error && (
         <div className="rounded-[10px] border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-[12px] font-medium text-red-400">

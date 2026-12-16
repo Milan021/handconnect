@@ -6,6 +6,10 @@ import { useRouter } from "next/navigation";
 import { Chip, Eyebrow, Card, Pill } from "@/components/demo/ui";
 import { getSessionUser } from "@/lib/playerProfile";
 import { publishAnnonce } from "@/lib/matching";
+import { loadClubByOwner } from "@/lib/clubs";
+
+const CATEGORIES = ["Senior", "-21", "-18", "-16", "-14", "-12", "-10"];
+const PERIODS = ["Immédiat", "Septembre 2026", "Janvier 2027", "Juin 2027", "Septembre 2027"];
 
 const POSITIONS = ["GB", "ARG", "ARD", "DC", "ALG", "AID", "PIV"];
 const LEVELS = ["Starligue", "Proligue", "N1", "N2", "N3", "Pré-Nationale", "Régional", "D1F", "D2F"];
@@ -13,14 +17,6 @@ const HOUSING_TYPES = [
   { v: "studio", l: "Studio" },
   { v: "t2", l: "T2" },
   { v: "familial", l: "Familial" },
-];
-const JOB_TYPES = [
-  { v: "logistique", l: "Logistique" },
-  { v: "animation", l: "Animation / BPJEPS" },
-  { v: "restauration", l: "Restauration" },
-  { v: "commerce", l: "Commerce" },
-  { v: "teletravail", l: "Télétravail" },
-  { v: "autre", l: "Autre" },
 ];
 const DAYS = [
   { v: "lundi", l: "Lun" },
@@ -36,6 +32,7 @@ const inputCls =
 export default function PublierAnnoncePage() {
   const router = useRouter();
   const [user, setUser] = useState<any>(null);
+  const [club, setClub] = useState<any>(null);
   const [checking, setChecking] = useState(true);
   const [publishing, setPublishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -44,23 +41,28 @@ export default function PublierAnnoncePage() {
     title: "",
     position: "",
     level: "",
+    category: "",
+    period: "",
     city: "",
     dept: "",
     description: "",
     offers_housing: false,
     housing_type: "",
-    salary_min: "",
-    salary_max: "",
-    offers_job: false,
-    job_type: "",
     training_evenings: [] as string[],
     weekend_ok: false,
-    is_pro: false,
   });
 
   useEffect(() => {
     (async () => {
-      setUser(await getSessionUser());
+      const u = await getSessionUser();
+      setUser(u);
+      if (u) {
+        try {
+          setClub(await loadClubByOwner(u.id));
+        } catch (e) {
+          console.error(e);
+        }
+      }
       setChecking(false);
     })();
   }, []);
@@ -74,7 +76,7 @@ export default function PublierAnnoncePage() {
         : [...form.training_evenings, d]
     );
 
-  const canPublish = form.title.trim() !== "" && form.position !== "";
+  const canPublish = form.title.trim() !== "" && form.position !== "" && form.category !== "" && form.period !== "";
 
   const submit = async () => {
     if (!canPublish || publishing) return;
@@ -111,6 +113,36 @@ export default function PublierAnnoncePage() {
             style={{ background: "linear-gradient(135deg,var(--color-v2-orange),#E85A17)" }}
           >
             Créer un compte club
+          </Link>
+        </Card>
+      </main>
+    );
+  }
+
+  // Seuls les clubs vérifiés publient (CDC Lot 2)
+  if (club && club.verification_status !== "verified") {
+    const pending = club.verification_status === "pending";
+    return (
+      <main className="pt-6">
+        <div className="flex items-center justify-between px-1">
+          <h1 className="text-[22px] font-extrabold tracking-tight">Publier une recherche</h1>
+        </div>
+        <Card className="py-8 text-center" style={{ borderColor: pending ? "rgba(242,193,78,.4)" : "rgba(14,116,144,.3)" }}>
+          <span className="text-2xl">{pending ? "⏳" : "🔒"}</span>
+          <p className="mt-2 text-[14px] font-semibold">
+            {pending ? "Vérification en cours" : "Club non vérifié"}
+          </p>
+          <p className="mx-auto mt-1 max-w-[320px] text-[12.5px] leading-relaxed text-v2-muted">
+            {pending
+              ? "Ton justificatif est en cours de contrôle — délai habituel < 24 h ouvrées. Tu pourras publier dès validation."
+              : "Dépose un justificatif depuis ton profil club pour pouvoir publier tes besoins."}
+          </p>
+          <Link
+            href="/app/club/profil"
+            className="mt-4 inline-block rounded-[12px] px-5 py-2.5 text-[12.5px] font-extrabold text-white"
+            style={{ background: "linear-gradient(135deg,var(--color-v2-orange),#E85A17)" }}
+          >
+            {pending ? "Voir mon profil club" : "Vérifier mon club →"}
           </Link>
         </Card>
       </main>
@@ -160,6 +192,26 @@ export default function PublierAnnoncePage() {
             <input value={form.city} onChange={(e) => set("city", e.target.value)} placeholder="Saran" className={inputCls} />
           </div>
         </div>
+        <div className="mt-3 grid grid-cols-2 gap-2.5">
+          <div>
+            <p className="mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-v2-muted">Catégorie *</p>
+            <select value={form.category} onChange={(e) => set("category", e.target.value)} className={`${inputCls} cursor-pointer`}>
+              <option value="">—</option>
+              {CATEGORIES.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <p className="mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-v2-muted">Période *</p>
+            <select value={form.period} onChange={(e) => set("period", e.target.value)} className={`${inputCls} cursor-pointer`}>
+              <option value="">—</option>
+              {PERIODS.map((p) => (
+                <option key={p} value={p}>{p}</option>
+              ))}
+            </select>
+          </div>
+        </div>
         <textarea
           value={form.description}
           onChange={(e) => set("description", e.target.value)}
@@ -194,31 +246,6 @@ export default function PublierAnnoncePage() {
           </div>
         )}
 
-        <p className="mt-4 mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-v2-muted">
-          Salaire mensuel (€)
-        </p>
-        <div className="flex gap-2">
-          <input type="number" value={form.salary_min} onChange={(e) => set("salary_min", e.target.value)} placeholder="Min" className={inputCls} />
-          <input type="number" value={form.salary_max} onChange={(e) => set("salary_max", e.target.value)} placeholder="Max" className={inputCls} />
-        </div>
-
-        <div className="mt-4 flex items-center justify-between">
-          <p className="text-[12.5px] font-semibold">Emploi possible à côté</p>
-          <span onClick={() => set("offers_job", !form.offers_job)} className="cursor-pointer">
-            <Pill on={form.offers_job} className="px-3 py-1.5 text-[11.5px]">
-              {form.offers_job ? "Oui" : "Non"}
-            </Pill>
-          </span>
-        </div>
-        {form.offers_job && (
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {JOB_TYPES.map((j) => (
-              <span key={j.v} onClick={() => set("job_type", j.v)} className="cursor-pointer">
-                <Pill on={form.job_type === j.v} className="px-3 py-1.5 text-[11.5px]">{j.l}</Pill>
-              </span>
-            ))}
-          </div>
-        )}
       </Card>
 
       {/* Entraînements */}
@@ -241,25 +268,6 @@ export default function PublierAnnoncePage() {
                 <path d="M20 6 9 17l-5-5" />
               </svg>
               Matchs le week-end
-            </Pill>
-          </span>
-        </div>
-      </Card>
-
-      {/* Annonce Pro */}
-      <Card style={{ borderColor: form.is_pro ? "rgba(184,137,43,.4)" : undefined }}>
-        <div className="flex items-center justify-between">
-          <div>
-            <Eyebrow>Annonce Pro</Eyebrow>
-            <p className="mt-1.5 text-[11.5px] leading-snug text-v2-muted">
-              Identité du club masquée pour les joueurs — ils débloquent l'annonce pour 1 €
-              (offerte une fois par mois, ou incluse dans le Pass Mercato à 9,99 €). À réserver
-              aux recrutements confidentiels.
-            </p>
-          </div>
-          <span onClick={() => set("is_pro", !form.is_pro)} className="cursor-pointer">
-            <Pill on={form.is_pro} className="px-3 py-1.5 text-[11.5px]">
-              {form.is_pro ? "Oui" : "Non"}
             </Pill>
           </span>
         </div>

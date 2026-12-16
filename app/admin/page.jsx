@@ -2,6 +2,11 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../../lib/supabase";
 import Link from "next/link";
+import {
+  loadPendingClubs,
+  reviewClub,
+  getVerificationDocUrl,
+} from "../../lib/clubs";
 
 const C = {
   primary: "#1D4ED8", primaryLight: "#3B82F6", primaryDark: "#1E3A8A",
@@ -16,7 +21,7 @@ export default function AdminDashboard() {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("metrics");
+  const [activeTab, setActiveTab] = useState("clubs");
 
   const [metrics, setMetrics] = useState(null);
   const [signups, setSignups] = useState([]);
@@ -24,6 +29,8 @@ export default function AdminDashboard() {
   const [profiles, setProfiles] = useState([]);
   const [companies, setCompanies] = useState([]);
   const [placements, setPlacements] = useState([]);
+  const [pendingClubs, setPendingClubs] = useState([]);
+  const [clubAction, setClubAction] = useState({}); // { [clubId]: { rejecting, note, busy } }
 
   useEffect(() => {
     async function init() {
@@ -47,6 +54,14 @@ export default function AdminDashboard() {
     if (activeTab === "metrics" || activeTab === "overview") {
       const { data: m } = await supabase.from("beta_metrics").select("*").order("metric_date", { ascending: false }).limit(1).maybeSingle();
       setMetrics(m);
+    }
+    if (activeTab === "clubs") {
+      try {
+        setPendingClubs(await loadPendingClubs());
+      } catch (e) {
+        console.error(e);
+        setPendingClubs([]);
+      }
     }
     if (activeTab === "signups") {
       const { data } = await supabase.from("beta_signups").select("*").order("created_at", { ascending: false });
@@ -72,6 +87,42 @@ export default function AdminDashboard() {
 
   const handleLogout = async () => { await supabase.auth.signOut(); window.location.href = "/login"; };
 
+  const openDoc = async (club) => {
+    if (!club.verification_doc_path) return;
+    try {
+      const url = await getVerificationDocUrl(club.verification_doc_path, 300);
+      window.open(url, "_blank", "noopener");
+    } catch (e) {
+      console.error(e);
+      alert("Impossible d'ouvrir le justificatif (bucket ou migration 0021 manquant ?)");
+    }
+  };
+
+  const setAction = (id, patch) =>
+    setClubAction((p) => ({ ...p, [id]: { ...(p[id] || {}), ...patch } }));
+
+  const handleReview = async (club, approve) => {
+    const action = clubAction[club.id] || {};
+    if (action.busy) return;
+    if (!approve && !action.note?.trim()) {
+      setAction(club.id, { rejecting: true });
+      return;
+    }
+    setAction(club.id, { busy: true });
+    try {
+      await reviewClub(club.id, {
+        approve,
+        note: action.note?.trim() || null,
+        adminId: user.id,
+      });
+      setPendingClubs((list) => list.filter((c) => c.id !== club.id));
+    } catch (e) {
+      console.error(e);
+      alert(`Erreur : ${e.message}`);
+    }
+    setAction(club.id, { busy: false, rejecting: false, note: "" });
+  };
+
   if (loading) return <div style={{ minHeight: "100vh", background: C.bg, display: "flex", alignItems: "center", justifyContent: "center", color: C.dim }}>Chargement...</div>;
 
   return (
@@ -94,6 +145,7 @@ export default function AdminDashboard() {
 
         <div style={{ display: "flex", gap: 8, marginBottom: 24, borderBottom: `1px solid ${C.border}`, paddingBottom: 12, flexWrap: "wrap" }}>
           {[
+            { key: "clubs", label: "🛡️ Clubs à vérifier" },
             { key: "overview", label: "📊 Vue d'ensemble" },
             { key: "signups", label: "📝 Inscriptions beta" },
             { key: "feedback", label: "💬 Feedback" },
@@ -104,6 +156,56 @@ export default function AdminDashboard() {
             <button key={t.key} onClick={() => setActiveTab(t.key)} style={{ padding: "10px 16px", borderRadius: 10, border: "none", background: activeTab === t.key ? `${C.primary}15` : "transparent", color: activeTab === t.key ? C.primaryLight : C.dim, fontSize: 12, fontWeight: activeTab === t.key ? 700 : 600, cursor: "pointer" }}>{t.label}</button>
           ))}
         </div>
+
+        {activeTab === "clubs" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <p style={{ fontSize: 12, color: C.dim, margin: "0 0 4px" }}>
+              Délai cible de traitement : &lt; 24 h ouvrées. Toute décision est horodatée et motivée.
+            </p>
+            {pendingClubs.length === 0 && (
+              <p style={{ color: C.dim }}>Aucun club en attente. 🎉</p>
+            )}
+            {pendingClubs.map((c) => {
+              const action = clubAction[c.id] || {};
+              return (
+                <div key={c.id} style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 12, padding: 16 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
+                    <div>
+                      <span style={{ fontSize: 14, fontWeight: 700, color: C.text }}>{c.name}</span>
+                      <div style={{ fontSize: 11, color: C.dim, marginTop: 3 }}>
+                        {c.city || "Ville ?"} {c.division ? `· ${c.division}` : ""}
+                        {c.owner ? ` · ${c.owner.first_name} ${c.owner.last_name} (${c.owner.email})` : ""}
+                      </div>
+                    </div>
+                    <span style={{ padding: "3px 10px", borderRadius: 6, background: `${C.gold}12`, color: "#B8892B", fontSize: 10, fontWeight: 700, border: `1px solid ${C.gold}30`, whiteSpace: "nowrap" }}>
+                      en attente
+                    </span>
+                  </div>
+                  {action.rejecting && (
+                    <input
+                      autoFocus
+                      value={action.note || ""}
+                      onChange={(e) => setAction(c.id, { note: e.target.value })}
+                      placeholder="Motif du refus (obligatoire)"
+                      style={{ width: "100%", marginTop: 10, padding: "9px 12px", borderRadius: 8, border: `1px solid ${C.border}`, background: C.surface, fontSize: 12, fontFamily: "inherit", boxSizing: "border-box" }}
+                    />
+                  )}
+                  <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+                    <button onClick={() => openDoc(c)} disabled={!c.verification_doc_path} style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${C.border}`, background: C.surface, color: c.verification_doc_path ? C.text : C.dim, fontSize: 11, fontWeight: 600, cursor: c.verification_doc_path ? "pointer" : "not-allowed", fontFamily: "inherit" }}>
+                      📎 Voir le justificatif
+                    </button>
+                    <button onClick={() => handleReview(c, true)} disabled={action.busy} style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: C.green, color: "#fff", fontSize: 11, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", opacity: action.busy ? 0.5 : 1 }}>
+                      {action.busy ? "…" : "✓ Valider"}
+                    </button>
+                    <button onClick={() => handleReview(c, false)} disabled={action.busy} style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid rgba(239,68,68,.3)", background: "rgba(239,68,68,.08)", color: "#EF4444", fontSize: 11, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", opacity: action.busy ? 0.5 : 1 }}>
+                      Rejeter
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
 
         {activeTab === "overview" && metrics && (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 14 }}>

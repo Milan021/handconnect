@@ -1,161 +1,322 @@
-import { Chip, Eyebrow, Card, Avatar, Pill } from "@/components/demo/ui";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Chip, Eyebrow, Card } from "@/components/demo/ui";
 import { LogoutButton } from "@/components/LogoutButton";
-import { club } from "@/lib/demo/data";
+import { getSessionUser } from "@/lib/playerProfile";
+import {
+  loadClubByOwner,
+  ensureClub,
+  saveClub,
+  submitVerificationDoc,
+} from "@/lib/clubs";
+
+const DIVISIONS = ["N1", "N2", "N3", "Pré-Nationale", "Régional", "Départemental", "D1F", "D2F"];
+
+const inputCls =
+  "w-full rounded-xl border border-v2-line bg-v2-field px-3 py-2.5 text-[13px] text-v2-text outline-none transition-colors placeholder:text-v2-muted-2 focus:border-v2-cyan/60";
 
 export default function ProfilClub() {
+  const [user, setUser] = useState<any>(null);
+  const [mode, setMode] = useState("loading"); // loading | noclub | real
+  const [club, setClub] = useState<any>(null);
+  const [form, setForm] = useState({ name: "", city: "", division: "", motivation: "" });
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 4000);
+  };
+
+  useEffect(() => {
+    (async () => {
+      const u = await getSessionUser();
+      if (!u) {
+        setMode("noclub");
+        return;
+      }
+      setUser(u);
+      try {
+        const c = await loadClubByOwner(u.id);
+        if (c) {
+          setClub(c);
+          setForm({
+            name: c.name || "",
+            city: c.city || "",
+            division: c.division || "",
+            motivation: c.motivation || "",
+          });
+          setMode("real");
+        } else {
+          setMode("noclub");
+        }
+      } catch (e) {
+        console.error(e);
+        setMode("noclub");
+      }
+    })();
+  }, []);
+
+  const createClub = async () => {
+    if (!user || !form.name.trim()) {
+      showToast("❌ Renseigne au moins le nom du club");
+      return;
+    }
+    try {
+      const c = await ensureClub(user.id, {
+        name: form.name.trim(),
+        city: form.city.trim(),
+        division: form.division,
+      });
+      setClub(c);
+      setMode("real");
+      showToast("✓ Fiche club créée");
+    } catch (e: any) {
+      console.error(e);
+      showToast(`❌ ${e?.message || "Erreur lors de la création"}`);
+    }
+  };
+
+  const save = async () => {
+    if (!club || saving) return;
+    setSaving(true);
+    try {
+      await saveClub(club.id, { ...form, name: form.name.trim() });
+      setClub((c: any) => ({ ...c, ...form }));
+      showToast("✓ Profil club enregistré");
+    } catch (e: any) {
+      console.error(e);
+      showToast(`❌ ${e?.message || "Erreur lors de l'enregistrement"}`);
+    }
+    setSaving(false);
+  };
+
+  const uploadDoc = async (file: File) => {
+    if (!club || uploading) return;
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("❌ Fichier trop lourd (5 Mo maximum)");
+      return;
+    }
+    setUploading(true);
+    try {
+      await submitVerificationDoc(club.id, file);
+      setClub((c: any) => ({ ...c, verification_status: "pending", verification_doc_path: "déposé" }));
+      showToast("✓ Justificatif déposé — vérification en cours (< 24 h)");
+    } catch (e: any) {
+      console.error(e);
+      showToast(`❌ ${e?.message || "Erreur lors du dépôt"}`);
+    }
+    setUploading(false);
+    if (fileRef.current) fileRef.current.value = "";
+  };
+
+  if (mode === "loading") {
+    return (
+      <main className="pt-6">
+        <p className="pt-20 text-center text-[13px] text-v2-muted">Chargement…</p>
+      </main>
+    );
+  }
+
+  if (mode === "noclub" || !user) {
+    return (
+      <main className="pt-6">
+        <div className="flex items-center justify-between px-1">
+          <h1 className="text-[22px] font-extrabold tracking-tight">Profil club</h1>
+        </div>
+        <Card>
+          <Eyebrow>Créer la fiche du club</Eyebrow>
+          <p className="mt-1.5 text-[11.5px] leading-snug text-v2-muted">
+            Quelques informations pour commencer — tu pourras publier tes besoins une fois le
+            club vérifié.
+          </p>
+          <p className="mt-3 mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-v2-muted">
+            Nom du club *
+          </p>
+          <input value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} placeholder="USM Saran" className={inputCls} />
+          <div className="mt-3 grid grid-cols-2 gap-2.5">
+            <div>
+              <p className="mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-v2-muted">Ville</p>
+              <input value={form.city} onChange={(e) => setForm((p) => ({ ...p, city: e.target.value }))} placeholder="Saran" className={inputCls} />
+            </div>
+            <div>
+              <p className="mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-v2-muted">Niveau principal</p>
+              <select value={form.division} onChange={(e) => setForm((p) => ({ ...p, division: e.target.value }))} className={`${inputCls} cursor-pointer`}>
+                <option value="">—</option>
+                {DIVISIONS.map((d) => (
+                  <option key={d} value={d}>{d}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={createClub}
+            className="mt-4 flex w-full items-center justify-center rounded-[14px] border-none py-3 text-[13px] font-extrabold text-[#2B1004]"
+            style={{ background: "linear-gradient(135deg,var(--color-v2-orange),#E85A17)", boxShadow: "0 8px 24px -8px rgba(234,88,12,.4)" }}
+          >
+            Créer la fiche club
+          </button>
+        </Card>
+        {user && <LogoutButton />}
+      </main>
+    );
+  }
+
+  const status = club.verification_status || "none";
+
   return (
     <main className="pt-6">
       <div className="flex items-center justify-between px-1">
         <h1 className="text-[22px] font-extrabold tracking-tight">Profil club</h1>
-        <Chip tone="gold">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-            <path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5Z" />
-          </svg>
-          Club réactif
-        </Chip>
+        {status === "verified" && (
+          <Chip tone="gold">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+            Club vérifié
+          </Chip>
+        )}
       </div>
 
-      {/* Identité */}
-      <Card className="flex items-center gap-3.5">
-        <Avatar initials={club.short} tone="blue" size={52} radius={16} fontSize={16} />
-        <div className="min-w-0 flex-1">
-          <b className="text-[15px]">{club.name}</b>
-          <p className="mt-0.5 text-[12px] text-v2-muted">
-            {club.leagueShort} · {club.city}
+      {/* Vérification */}
+      {status === "verified" ? (
+        <Card style={{ borderColor: "rgba(26,158,96,.35)", background: "linear-gradient(120deg,rgba(26,158,96,.08),rgba(26,158,96,.02))" }}>
+          <div className="flex items-center gap-2.5">
+            <span className="text-lg">✅</span>
+            <p className="text-[12.5px] leading-snug text-v2-green">
+              <b>Club vérifié.</b> Badge visible par tous les joueurs — tu peux publier tes besoins.
+            </p>
+          </div>
+        </Card>
+      ) : status === "pending" ? (
+        <Card style={{ borderColor: "rgba(242,193,78,.4)" }}>
+          <div className="flex items-center gap-2.5">
+            <span className="text-lg">⏳</span>
+            <p className="text-[12.5px] leading-snug text-v2-muted">
+              <b className="text-v2-text">En vérification.</b> Un administrateur contrôle ton
+              justificatif — délai habituel <b>&lt; 24 h ouvrées</b>.
+            </p>
+          </div>
+        </Card>
+      ) : status === "rejected" ? (
+        <Card style={{ borderColor: "rgba(239,68,68,.35)" }}>
+          <div className="flex items-start gap-2.5">
+            <span className="text-lg">⚠️</span>
+            <div className="flex-1">
+              <p className="text-[12.5px] leading-snug text-v2-muted">
+                <b className="text-v2-text">Justificatif refusé.</b>
+                {club.verification_note ? ` Motif : ${club.verification_note}.` : ""} Dépose un
+                document conforme (extrait FFHB, courrier en-tête club, page officielle du club).
+              </p>
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png"
+                className="hidden"
+                onChange={(e) => e.target.files?.[0] && uploadDoc(e.target.files[0])}
+              />
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                disabled={uploading}
+                className="mt-3 rounded-xl border border-v2-line bg-v2-field px-4 py-2.5 text-[12px] font-bold text-v2-text transition-colors hover:border-v2-cyan/40 disabled:opacity-50"
+              >
+                {uploading ? "Envoi…" : "↻ Déposer un nouveau justificatif"}
+              </button>
+            </div>
+          </div>
+        </Card>
+      ) : (
+        <Card style={{ borderColor: "rgba(14,116,144,.3)" }}>
+          <Eyebrow>Vérification du club</Eyebrow>
+          <p className="mt-1.5 text-[11.5px] leading-snug text-v2-muted">
+            Pour publier tes besoins, dépose un justificatif : <b>extrait FFHB</b>,{" "}
+            <b>courrier en-tête du club</b> ou <b>page officielle</b> (PDF, JPG, PNG — 5 Mo max).
+            Vérification manuelle sous 24 h ouvrées.
           </p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            <Chip tone="green" className="text-[10px]">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
-              Club vérifié FFHB
-            </Chip>
-          </div>
-        </div>
-      </Card>
-
-      {/* Présentation */}
-      <Card>
-        <Eyebrow>Présentation</Eyebrow>
-        <p className="mt-2 text-[13px] leading-[1.6] text-v2-text">{club.presentation}</p>
-      </Card>
-
-      {/* Localisation */}
-      <Card>
-        <Eyebrow>Localisation</Eyebrow>
-        <div className="mt-3 flex items-center gap-3">
-          <span className="grid h-[38px] w-[38px] flex-none place-items-center rounded-xl border border-v2-line bg-v2-field text-v2-cyan">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z" />
-              <circle cx="12" cy="10" r="3" />
-            </svg>
-          </span>
-          <div>
-            <b className="text-[13.5px]">{club.city}</b>
-            <p className="mt-0.5 text-[12px] text-v2-muted">{club.venue}</p>
-          </div>
-        </div>
-      </Card>
-
-      {/* Points forts */}
-      <Card>
-        <Eyebrow>Nos points forts</Eyebrow>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {club.strengths.map((s) => (
-            <Chip key={s} tone="green">
-              {s}
-            </Chip>
-          ))}
-          <Pill className="border-dashed px-2.5 py-[5px] text-[11px]">+ Ajouter</Pill>
-        </div>
-        <p className="mt-2.5 text-[11.5px] text-v2-muted">
-          Affichés sur tes annonces — ce sont eux qui attirent les joueurs.
-        </p>
-      </Card>
-
-      {/* Recherches */}
-      <Card>
-        <div className="flex items-baseline justify-between">
-          <Eyebrow>Nos recherches</Eyebrow>
-          <span className="text-[11px] font-bold text-v2-cyan">{club.searches.length} postes</span>
-        </div>
-        <div className="mt-3 flex flex-col gap-2">
-          {club.searches.map((s) => (
-            <div
-              key={s.title}
-              className="flex items-center gap-2.5 rounded-xl border border-v2-line bg-v2-field px-3 py-2.5"
-            >
-              <div className="min-w-0 flex-1">
-                <b className="text-[13px]">{s.title}</b>
-              </div>
-              <Chip tone="cyan" className="text-[10px]">
-                {s.level}
-              </Chip>
-              {s.urgent && (
-                <Chip tone="orange" className="text-[10px]">
-                  Urgent
-                </Chip>
-              )}
-            </div>
-          ))}
-        </div>
-        <button
-          type="button"
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-[14px] border border-v2-line bg-v2-field py-[11px] text-[12.5px] font-bold text-v2-text"
-        >
-          + Publier une recherche
-        </button>
-      </Card>
-
-      {/* Reconversion & partenaires */}
-      <Card style={{ borderColor: "rgba(52,211,153,.3)" }}>
-        <Eyebrow style={{ color: "rgba(52,211,153,.8)" }}>Reconversion & partenaires</Eyebrow>
-        <p className="mt-2 text-[12px] leading-[1.55] text-v2-muted">
-          Tes partenaires proposent emploi et alternance à tes joueurs — un argument massif
-          pour attirer les profils ambitieux.
-        </p>
-        {club.partners.map((p) => (
-          <div
-            key={p.title}
-            className="mt-3 flex items-start gap-3 rounded-xl border border-v2-line bg-v2-field p-3"
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".pdf,.jpg,.jpeg,.png"
+            className="hidden"
+            onChange={(e) => e.target.files?.[0] && uploadDoc(e.target.files[0])}
+          />
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            disabled={uploading}
+            className="mt-3 w-full rounded-xl border border-v2-line bg-v2-field py-3 text-[12.5px] font-bold text-v2-text transition-colors hover:border-v2-cyan/40 disabled:opacity-50"
           >
-            <Avatar initials={p.short} tone="green" size={38} radius={11} fontSize={11} />
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <b className="text-[13px]">{p.title}</b>
-                <Chip tone="green" className="text-[10px]">
-                  Emploi
-                </Chip>
-              </div>
-              <p className="mt-0.5 text-[11.5px] text-v2-muted">{p.detail}</p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {p.perks.map((perk) => (
-                  <Chip key={perk} tone="cyan" className="text-[10px]">
-                    {perk}
-                  </Chip>
-                ))}
-              </div>
-            </div>
+            {uploading ? "Envoi du justificatif…" : "📎 Déposer le justificatif"}
+          </button>
+        </Card>
+      )}
+
+      {/* Infos */}
+      <Card>
+        <Eyebrow>Informations</Eyebrow>
+        <p className="mt-3 mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-v2-muted">
+          Nom du club
+        </p>
+        <input value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} className={inputCls} />
+        <div className="mt-3 grid grid-cols-2 gap-2.5">
+          <div>
+            <p className="mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-v2-muted">Ville</p>
+            <input value={form.city} onChange={(e) => setForm((p) => ({ ...p, city: e.target.value }))} className={inputCls} />
           </div>
-        ))}
-        <button
-          type="button"
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-[14px] border border-v2-line bg-v2-field py-[11px] text-[12.5px] font-bold text-v2-text"
-        >
-          Proposer un partenariat
-        </button>
+          <div>
+            <p className="mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-v2-muted">Niveau principal</p>
+            <select value={form.division} onChange={(e) => setForm((p) => ({ ...p, division: e.target.value }))} className={`${inputCls} cursor-pointer`}>
+              <option value="">—</option>
+              {DIVISIONS.map((d) => (
+                <option key={d} value={d}>{d}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <p className="mt-3 mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-v2-muted">
+          Présentation
+        </p>
+        <textarea
+          value={form.motivation}
+          onChange={(e) => setForm((p) => ({ ...p, motivation: e.target.value }))}
+          placeholder="Projet sportif, ambiance, structure…"
+          rows={3}
+          className={`${inputCls} resize-none`}
+        />
       </Card>
 
       <button
         type="button"
-        className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-[14px] border-none py-3.5 text-[14px] font-extrabold text-[#04222B]"
+        onClick={save}
+        disabled={saving}
+        className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-[14px] border-none py-3.5 text-[14px] font-extrabold text-[#2B1004] transition-all enabled:hover:-translate-y-0.5 disabled:opacity-40"
         style={{
-          background: "linear-gradient(135deg,var(--color-v2-cyan),#18A8C8)",
-          boxShadow: "0 8px 24px -8px rgba(58,216,240,.5)",
+          background: "linear-gradient(135deg,var(--color-v2-orange),#E85A17)",
+          boxShadow: "0 8px 24px -8px rgba(234,88,12,.5)",
         }}
       >
-        Enregistrer
+        {saving ? "Enregistrement…" : "Enregistrer"}
       </button>
+
+      {/* Toast */}
+      {toast && (
+        <div
+          className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-xl border px-5 py-3 text-[13px] font-semibold"
+          style={{
+            background: "#101E38",
+            borderColor: toast.startsWith("✓") ? "rgba(52,211,153,.4)" : "rgba(239,68,68,.4)",
+            color: toast.startsWith("✓") ? "#34D399" : "#F87171",
+            boxShadow: "0 16px 40px rgba(0,0,0,.5)",
+          }}
+        >
+          {toast}
+        </div>
+      )}
 
       <LogoutButton />
     </main>

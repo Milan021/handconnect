@@ -30,6 +30,9 @@ type MatchedAnnonce = {
   breakdown: Record<string, number>;
   is_pro: boolean;
   unlocked: boolean;
+  club_verified: boolean;
+  category: string | null;
+  period: string | null;
 };
 
 function ringColorFor(score: number) {
@@ -283,6 +286,15 @@ function RealAnnonces({
                     )}
                     {a.level && (
                       <Chip tone="cyan" className="text-[10px]">{a.level}</Chip>
+                    )}
+                    {a.category && (
+                      <Chip tone="cyan" className="text-[10px]">{a.category}</Chip>
+                    )}
+                    {a.period && (
+                      <Chip tone="green" className="text-[10px]">{a.period}</Chip>
+                    )}
+                    {a.club_verified && (
+                      <Chip tone="gold" className="text-[10px]">✓ vérifié</Chip>
                     )}
                   </div>
                   <p className="mt-1 text-[12px] text-v2-muted">

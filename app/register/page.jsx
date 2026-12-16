@@ -332,8 +332,8 @@ function V2Form({ role, roleMeta, onBack }) {
                 className="rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition-colors"
                 style={
                   form.position === p
-                    ? { background: `${accent}20`, borderColor: accent, color: accent }
-                    : { borderColor: "rgba(255,255,255,.12)", color: "rgba(255,255,255,.65)" }
+                    ? { background: `${accent}18`, borderColor: accent, color: accent }
+                    : { background: "#fff", borderColor: "rgba(11,21,38,.18)", color: "rgba(11,21,38,.65)" }
                 }
               >
                 {p}
